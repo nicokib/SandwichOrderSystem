@@ -38,7 +38,7 @@ public class OrderFileRepository
     // getAll(), find(), add(), delete() already define in super class
 
     @Override
-    public void update(Order elt) {
+    public Order update(Order elt) {
 
         if (elt.getId() == null) {
             throw new NullPointerException("Update Order error : id cannot be null");
@@ -61,5 +61,6 @@ public class OrderFileRepository
         orderToUpdate.setTotalPrice(elt.getTotalPrice());
         orderToUpdate.setRemarks(elt.getRemarks());
         writeAllFile();
+        return orderToUpdate;
     }
 }

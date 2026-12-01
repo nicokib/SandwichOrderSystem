@@ -37,7 +37,7 @@ public class CourseFileRepository
     // getAll(), find(), add(), delete() already define in super class
 
     @Override
-    public void update(Course elt) {
+    public Course update(Course elt) {
 
         if (elt.getId() == null) {
             throw new NullPointerException("Update Course error : id cannot be null");
@@ -57,6 +57,7 @@ public class CourseFileRepository
         courseToUpdate.setTitle(elt.getTitle());
 
         writeAllFile();
+        return courseToUpdate;
     }
 
 }

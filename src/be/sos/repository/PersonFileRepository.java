@@ -46,20 +46,22 @@ public class PersonFileRepository
     }
 
     @Override
-    public void update(Person elt) {
+    public Person update(Person elt) {
         if(elt.getId() == null) throw new NullPointerException("Update Person error : the id cannot be null");
-        Person PersonToUpdate = findById(elt.getId()).orElseThrow(() -> new IllegalArgumentException("Update Person error : Person with id " + elt.getId() + " not found"));
+        Person personToUpdate = findById(elt.getId()).orElseThrow(() -> new IllegalArgumentException("Update Person error : Person with id " + elt.getId() + " not found"));
 
         if(elements.stream().anyMatch(i -> !i.getId().equals(elt.getId()) && i.equals(elt))) throw new IllegalArgumentException("Update Person error : Person already exists be unique");
 
-        PersonToUpdate.setRole(elt.getRole());
-        PersonToUpdate.setFirstName(elt.getFirstName());
-        PersonToUpdate.setLastName(elt.getLastName());
-        PersonToUpdate.setLanguage(elt.getLanguage());
-        PersonToUpdate.setEmail(elt.getEmail());
-        PersonToUpdate.setHashedPassword(elt.getHashedPassword());
+        personToUpdate.setRole(elt.getRole());
+        personToUpdate.setFirstName(elt.getFirstName());
+        personToUpdate.setLastName(elt.getLastName());
+        personToUpdate.setLanguage(elt.getLanguage());
+        personToUpdate.setEmail(elt.getEmail());
+        personToUpdate.setHashedPassword(elt.getHashedPassword());
 
         writeAllFile();
+        
+        return personToUpdate;
     }
 
 }

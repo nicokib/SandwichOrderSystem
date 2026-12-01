@@ -47,7 +47,7 @@ public class ManageSandwiches {
         //Select the type of Sandwich
         List<TypeSandwich> lstTypeSandwiches = TypeSandwichService.getAllTypeSandwiches();
         // Si le liste de type de sandwiches est vide...
-        if(lstTypeSandwiches.size() == 0) {
+        if(lstTypeSandwiches.isEmpty()) {
             System.out.println(I18n.getMessage("error.add.sandwich.no.sandwich.type"));
             return;
         }
@@ -58,7 +58,7 @@ public class ManageSandwiches {
             System.out.println((++nbrTypeSandwiches) + ". " + ts.getName(I18n.getCurrentLanguage()));
         }
 
-        int idxTypeSandwich = ScannerUtils.readIntBetween( I18n.getMessage("select.sandwich.type"), 1, nbrTypeSandwiches) - 1;
+        int idxTypeSandwich = ScannerUtils.readIntBetween( I18n.getMessage("label.select.sandwich.type"), 1, nbrTypeSandwiches) - 1;
         TypeSandwich typeSandwich = lstTypeSandwiches.get(idxTypeSandwich);
 
         boolean valid;
@@ -183,7 +183,6 @@ public class ManageSandwiches {
         System.out.println(I18n.getMessage("label.crudities.available") + sandwich.isCruditiesOptionAvailable());
         int numIngredient = 0;
         for(Ingredient i : sandwich.getIngredients()) {
-            String strIngredient = "";
             StringJoiner sjIngredient = new StringJoiner("/");
             for(Language lang : Language.values())
                 sjIngredient.add(i.getName(lang));

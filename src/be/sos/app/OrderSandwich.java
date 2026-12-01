@@ -29,7 +29,7 @@ public class OrderSandwich {
         }
         else
         {
-            currentSession = CurrentUser.getActiveSessions().get(0);
+            currentSession = CurrentUser.getActiveSessions().getFirst();
         }
 
 
@@ -40,10 +40,10 @@ public class OrderSandwich {
         if(!existingOrder.isEmpty()) {
             System.out.println(I18n.getMessage("msg.order.already.exists"));
             System.out.println();
-            displayOrderInfos(existingOrder.get(0));
+            displayOrderInfos(existingOrder.getFirst());
 
             if(!ScannerUtils.readYesNo(I18n.getMessage("question.delete.order"))) {
-                OrderService.deleteOrder(existingOrder.get(0));
+                OrderService.deleteOrder(existingOrder.getFirst());
             }
         }
 
@@ -83,7 +83,7 @@ public class OrderSandwich {
 
         } while (choiceSandwich != 0 && sandwichesOrder.size() < 2);
 
-        if(sandwichesOrder.size() ==0) {
+        if(sandwichesOrder.isEmpty()) {
             System.out.println(I18n.getMessage("no.order"));
             return;
         }
@@ -104,7 +104,7 @@ public class OrderSandwich {
 
         if(orderConfirmed) {
 
-            if(OrderService.treatOrder(newOrder)){
+            if(OrderService.createOrder(newOrder)){
                 System.out.println(I18n.getMessage("successfull.order") );
             }
 

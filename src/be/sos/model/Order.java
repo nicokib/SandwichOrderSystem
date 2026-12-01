@@ -1,7 +1,9 @@
 package be.sos.model;
 
+import be.sos.exception.NoSandwichException;
 import be.sos.exception.TooManySandwichException;
 import be.sos.repository.Identifiable;
+import be.sos.utils.I18n;
 
 import java.time.LocalDate;
 import java.util.List;
@@ -22,8 +24,12 @@ public class Order implements Identifiable<Long> {
         Objects.requireNonNull(session, "session cannot be null");
         Objects.requireNonNull(sandwiches, "sandwiches cannot be null");
 
+        if(sandwiches.isEmpty()) {
+            throw new NoSandwichException(I18n.getMessage("error.no.sandwich.selected"));
+        }
+
         if(sandwiches.size() > 2) {
-            throw new TooManySandwichException("Too many Sandwiches (max 2 sandwiches by order)");
+            throw new TooManySandwichException(I18n.getMessage("error.too.many.sandwich.selected"));
         }
 
         this.id = id;

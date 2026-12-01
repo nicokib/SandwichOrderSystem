@@ -39,7 +39,7 @@ public class TypeSandwichFileRepository
     // getAll(), find(), add(), delete() already define in super class
 
     @Override
-    public void update(TypeSandwich elt) {
+    public TypeSandwich update(TypeSandwich elt) {
         if(elt.getId() == null) throw new NullPointerException("Update TypeSandwich error : the id cannot be null");
         TypeSandwich typeSandwichToUpdate = findById(elt.getId()).orElseThrow(() -> new IllegalArgumentException("Update TypeSandwich error : TypeSandwich with id " + elt.getId() + " not found"));
         for(Language lang : Language.values())
@@ -50,6 +50,8 @@ public class TypeSandwichFileRepository
             typeSandwichToUpdate.getNames().putAll(elt.getNames());
         }
         writeAllFile();
+
+        return typeSandwichToUpdate;
     }
 
 }

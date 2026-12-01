@@ -37,7 +37,7 @@ public class SessionFileRepository
     // getAll(), find(), add(), delete() already define in super class
 
     @Override
-    public void update(Session elt) {
+    public Session update(Session elt) {
 
         if (elt.getId() == null) {
             throw new NullPointerException("Update Session error : id cannot be null");
@@ -61,6 +61,8 @@ public class SessionFileRepository
         sessionToUpdate.setInstructor(elt.getInstructor());
         sessionToUpdate.setStudents(elt.getStudents());
         writeAllFile();
+
+        return sessionToUpdate;
     }
 
 }

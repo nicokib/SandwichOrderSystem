@@ -38,17 +38,22 @@ public class SandwichFileRepository
     // getAll(), find(), add(), delete() already define in super class
 
     @Override
-    public void update(Sandwich elt) {
+    public Sandwich update(Sandwich elt) {
         if(elt.getId() == null) throw new NullPointerException("Update Sandwich error : the id cannot be null");
         Sandwich sandwichToUpdate = findById(elt.getId()).orElseThrow(() -> new IllegalArgumentException("Update Sandwich error : Sandwich with id " + elt.getId() + " not found"));
 
         for(Language lang : Language.values())
             if(elements.stream().anyMatch(i -> !i.getId().equals(elt.getId()) && i.getName(lang).equals(elt.getName(lang)))) throw new IllegalArgumentException("Update Sandwich error : Sandwich name " + lang.getLabel() + " already exists be unique");
 
-        sandwichToUpdate.getNames().clear();
+        sandwichToUpdate.setTypeSandwich(elt.getTypeSandwich());
         if (elt.getNames() != null) {
             sandwichToUpdate.getNames().putAll(elt.getNames());
         }
+        sandwichToUpdate.setCruditiesOptionAvailable(elt.isCruditiesOptionAvailable());
+        sandwichToUpdate.setPrice(elt.getPrice());
+        sandwichToUpdate.setIngredients(elt.getIngredients());
+        writeAllFile();
+        return sandwichToUpdate;
     }
 
 }

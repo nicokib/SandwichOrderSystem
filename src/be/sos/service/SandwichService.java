@@ -1,7 +1,6 @@
 package be.sos.service;
 
 import be.sos.StringUtils;
-import be.sos.model.Ingredient;
 import be.sos.model.Sandwich;
 import be.sos.repository.SandwichFileRepository;
 import be.sos.repository.SandwichRepository;
@@ -17,27 +16,31 @@ public class SandwichService {
     }
 
     public static String getCompleteSandwichName(Sandwich sandwich) {
-        String completeName = StringUtils.capitalize(sandwich.getName(I18n.getCurrentLanguage()));
+        StringBuilder completeName = new StringBuilder(StringUtils.capitalize(sandwich.getName(I18n.getCurrentLanguage())));
 
-        if(sandwich.getIngredients() != null && sandwich.getIngredients().size() > 0) {
-            completeName += " (";
+        if(sandwich.getIngredients() != null && !sandwich.getIngredients().isEmpty()) {
+            completeName.append(" (");
 
-            completeName += StringUtils.capitalize(sandwich.getIngredients().get(0).getName(I18n.getCurrentLanguage()));
+            completeName.append(StringUtils.capitalize(sandwich.getIngredients().getFirst().getName(I18n.getCurrentLanguage())));
             for(int i = 1; i < sandwich.getIngredients().size(); i++) {
-                completeName += ", " + sandwich.getIngredients().get(i).getName(I18n.getCurrentLanguage());
+                completeName.append(", ").append(sandwich.getIngredients().get(i).getName(I18n.getCurrentLanguage()));
             }
             /*for(Ingredient ingredient : sandwich.getIngredients()) {
                 completeName += (firstIngredient ? "" : ", ") + ingredient.getName(I18n.getCurrentLanguage());
                 firstIngredient = false;
             }*/
-            completeName += ")";
+            completeName.append(")");
         }
 
-        return completeName;
+        return completeName.toString();
     }
 
     public static Sandwich addSandwich(Sandwich newSandwich) {
         return sandwichRepository.add(newSandwich);
+    }
+
+    public static Sandwich updateSandwich(Sandwich sandwich) {
+        return sandwichRepository.update(sandwich);
     }
 
     public static void deleteSandwich(Sandwich sandwich) {

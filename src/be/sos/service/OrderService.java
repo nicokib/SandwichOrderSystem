@@ -26,7 +26,7 @@ public class OrderService {
     private static final DateTimeFormatter dtf = DateTimeFormatter.ofPattern("dd/MM/yyyy");
 
 
-    public static boolean treatOrder(Order order) {
+    public static boolean createOrder(Order order) {
         Order createOrder = orderRepository.add(order);
         return createOrder.getOrderer() != null;
     }
