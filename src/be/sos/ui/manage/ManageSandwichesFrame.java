@@ -1,11 +1,11 @@
 package be.sos.ui.manage;
 
+import be.sos.config.AppContext;
 import be.sos.model.Sandwich;
 import be.sos.model.TypeSandwich;
 import be.sos.service.SandwichService;
 import be.sos.service.TypeSandwichService;
 import be.sos.ui.renderer.GlobalSandwichTreeRenderer;
-import be.sos.utils.CurrentUser;
 import be.sos.utils.I18n;
 
 import javax.swing.*;
@@ -20,12 +20,19 @@ import java.util.List;
 import java.util.Map;
 
 public class ManageSandwichesFrame extends JFrame {
+    AppContext context;
+    private final TypeSandwichService typeSandwichService;
+    private final SandwichService sandwichService;
 
     private final JTree treeSandwiches;
 
-    public ManageSandwichesFrame() {
+    public ManageSandwichesFrame(AppContext context) {
+        this.context = context;
+        typeSandwichService = context.getTypeSandwichService();
+        sandwichService = context.getSandwichService();
 
-        if(CurrentUser.getUser() == null)
+
+        if(context.getCurrentUser().getUser() == null)
         {
             JOptionPane.showMessageDialog(null, "User is not identified", "Error", JOptionPane.ERROR_MESSAGE);
             System.exit(1);
@@ -38,11 +45,11 @@ public class ManageSandwichesFrame extends JFrame {
 
 
         // Load initial data from SandwichRepository
-        List<TypeSandwich> lstTypeSandwiches = TypeSandwichService.getAllTypeSandwiches();
+        List<TypeSandwich> lstTypeSandwiches = typeSandwichService.getAllTypeSandwiches();
 
 
         // Load initial data from SandwichRepository
-        List<Sandwich> lstSandwiches = SandwichService.getAllSandwiches();
+        List<Sandwich> lstSandwiches = sandwichService.getAllSandwiches();
 
         DefaultMutableTreeNode racine = new DefaultMutableTreeNode(I18n.getMessage("sandwiches.menu"));
         Map<Integer, DefaultMutableTreeNode> mapTreeTypeSandwiches = new HashMap<>();
@@ -168,14 +175,14 @@ public class ManageSandwichesFrame extends JFrame {
 
     // Link to the "Add" action
     public void addSandwich() {
-        SandwichCRUDFormDialog dialog = new SandwichCRUDFormDialog(this, SandwichCRUDFormDialog.ActionMode.ADD, null);
+        SandwichCRUDFormDialog dialog = new SandwichCRUDFormDialog(this, SandwichCRUDFormDialog.ActionMode.ADD, null, context);
         dialog.setLocationRelativeTo(this);
         dialog.setVisible(true);
 
         Sandwich newSandwich = dialog.getSandwich();
         if (newSandwich != null) {
 
-            SandwichService.addSandwich(newSandwich);
+            sandwichService.addSandwich(newSandwich);
 
             // 1. Get the JTree model
             DefaultTreeModel model = (DefaultTreeModel) treeSandwiches.getModel();
@@ -209,12 +216,12 @@ public class ManageSandwichesFrame extends JFrame {
             DefaultMutableTreeNode ancienneBranche = (DefaultMutableTreeNode) node.getParent();
 
             // 3. Open the edit form (blocking while the window is open)
-            SandwichCRUDFormDialog dialog = new SandwichCRUDFormDialog(this, SandwichCRUDFormDialog.ActionMode.MODIFY, selection);
+            SandwichCRUDFormDialog dialog = new SandwichCRUDFormDialog(this, SandwichCRUDFormDialog.ActionMode.MODIFY, selection, context);
             dialog.setLocationRelativeTo(this);
             dialog.setVisible(true);
 
             if(dialog.isOkClicked()) {
-                SandwichService.updateSandwich(selection);
+                sandwichService.updateSandwich(selection);
             }
 
 
@@ -282,7 +289,7 @@ public class ManageSandwichesFrame extends JFrame {
 
             if (confirmation == JOptionPane.YES_OPTION) {
 
-                SandwichService.deleteSandwich(selection);
+                sandwichService.deleteSandwich(selection);
 
                 DefaultTreeModel model = (DefaultTreeModel) treeSandwiches.getModel();
 
@@ -299,7 +306,6 @@ public class ManageSandwichesFrame extends JFrame {
             }
         }
     }
-
     public void consultSelectedSandwich() {
         // 1. Get the selected node
         DefaultMutableTreeNode node =
@@ -307,7 +313,7 @@ public class ManageSandwichesFrame extends JFrame {
 
         // 2. Check if the node is a sandwich node
         if (node != null && node.getUserObject() instanceof Sandwich selection) {
-            SandwichCRUDFormDialog dialog = new SandwichCRUDFormDialog(this, SandwichCRUDFormDialog.ActionMode.CONSULT, selection);
+            SandwichCRUDFormDialog dialog = new SandwichCRUDFormDialog(this, SandwichCRUDFormDialog.ActionMode.CONSULT, selection, context);
             dialog.setLocationRelativeTo(this);
             dialog.setVisible(true);
         }

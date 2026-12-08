@@ -1,5 +1,6 @@
 package be.sos.app;
 
+import be.sos.config.AppContext;
 import be.sos.enumeration.Language;
 import be.sos.model.Ingredient;
 import be.sos.model.Sandwich;
@@ -15,9 +16,15 @@ import java.util.*;
 import java.util.stream.Collectors;
 
 public class ManageSandwiches {
-    private static List<Sandwich> lstSandwich = new ArrayList<>();
+    private final AppContext context;
 
-    public static void menu() {
+    private List<Sandwich> lstSandwich = new ArrayList<>();
+
+    public ManageSandwiches(AppContext context) {
+        this.context = context;
+    }
+
+    public void menu() {
         int choice;
         String title = I18n.getMessage("manage.sandwich.list");
         do {
@@ -37,7 +44,7 @@ public class ManageSandwiches {
         while (choice != 0);
     }
 
-    private static void addSandwichScreen() {
+    private void addSandwichScreen() {
         System.out.println();
         NamesParser namesParser = new NamesParser();
         String title = I18n.getMessage( I18n.getMessage("add.sandwich.list"));
@@ -45,7 +52,7 @@ public class ManageSandwiches {
         System.out.println("-".repeat(title.length()));
 
         //Select the type of Sandwich
-        List<TypeSandwich> lstTypeSandwiches = TypeSandwichService.getAllTypeSandwiches();
+        List<TypeSandwich> lstTypeSandwiches = context.getTypeSandwichService().getAllTypeSandwiches();
         // Si le liste de type de sandwiches est vide...
         if(lstTypeSandwiches.isEmpty()) {
             System.out.println(I18n.getMessage("error.add.sandwich.no.sandwich.type"));
@@ -113,7 +120,7 @@ public class ManageSandwiches {
         System.out.println(I18n.getMessage("confirm.add"));
         sandwichDetail(newSandwich);
         if(ScannerUtils.readYesNo(I18n.getMessage("question.confirm.add.sandwich"))) {
-            SandwichService.addSandwich(newSandwich);
+            context.getSandwichService().addSandwich(newSandwich);
             System.out.println(I18n.getMessage("add.successfull"));
         }
         else
@@ -123,7 +130,7 @@ public class ManageSandwiches {
         System.out.println();
     }
 
-    private static void deleteSandwichScreen() {
+    private void deleteSandwichScreen() {
         System.out.println();
         String title = I18n.getMessage("delete.sandwich.list");
         System.out.println(title);
@@ -134,7 +141,7 @@ public class ManageSandwiches {
         System.out.println(I18n.getMessage("confirm.deletion"));
         sandwichDetail(lstSandwich.get(numSandwich - 1));
         if(ScannerUtils.readYesNo(I18n.getMessage("question.confirm.deletion.sandwich"))) {
-            SandwichService.deleteSandwich(lstSandwich.get(numSandwich - 1));
+            context.getSandwichService().deleteSandwich(lstSandwich.get(numSandwich - 1));
             System.out.println(I18n.getMessage("deletion.successfull"));
         }
         else
@@ -143,7 +150,7 @@ public class ManageSandwiches {
         }
     }
 
-    private static void displaySandwichScreen() {
+    private void displaySandwichScreen() {
         System.out.println();
         String title = I18n.getMessage("display.sandwich.list");
         System.out.println(title);
@@ -151,17 +158,17 @@ public class ManageSandwiches {
         displaySandwichMenu();
     }
 
-    public static void loadSandwichMenu() {
-        lstSandwich = SandwichService.getAllSandwiches().stream()
+    public void loadSandwichMenu() {
+        lstSandwich = context.getSandwichService().getAllSandwiches().stream()
                 .sorted(Comparator.comparingInt(s ->  s.getTypeSandwich().getId()))
                 .collect(Collectors.toList());
     }
 
-    public static void displaySandwichMenu() {
+    public void displaySandwichMenu() {
         int numSandwich = 0;
         for(Sandwich sandwich : lstSandwich)
         {
-            String sandwichEntry = (++numSandwich) + ". " + SandwichService.getCompleteSandwichName(sandwich);
+            String sandwichEntry = (++numSandwich) + ". " + sandwich.getCompleteSandwichName(I18n.getCurrentLanguage());
             List<String> nameLines = TextFormatter.wrapText(sandwichEntry,60);
             for (int i = 0; i < nameLines.size(); i++) {
                 if (i == 0) {
@@ -174,7 +181,7 @@ public class ManageSandwiches {
         System.out.println("0. " + I18n.getMessage("terminate.order"));
     }
 
-    public static void sandwichDetail(Sandwich sandwich) {
+    public void sandwichDetail(Sandwich sandwich) {
         System.out.println(I18n.getMessage("label.sandwich.type") + sandwich.getTypeSandwich().getName(I18n.getCurrentLanguage()));
         for(Language lang : Language.values()) {
             System.out.println(I18n.getMessage("lalel.sandwich.name.lang", lang.name()) + sandwich.getName(lang));

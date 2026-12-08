@@ -1,8 +1,6 @@
 package be.sos.parser;
 
 import be.sos.enumeration.Language;
-import be.sos.model.Course;
-
 import java.util.EnumMap;
 import java.util.Map;
 import java.util.StringJoiner;

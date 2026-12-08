@@ -5,6 +5,8 @@ import be.sos.model.TypeSandwich;
 import be.sos.parser.TypeSandwichParser;
 import be.sos.utils.CommonData;
 
+import java.nio.file.Path;
+
 public class TypeSandwichFileRepository
         extends AbstractFileRepository<TypeSandwich, Integer>
         implements TypeSandwichRepository {
@@ -14,15 +16,8 @@ public class TypeSandwichFileRepository
 
     private static final TypeSandwichParser parser = new TypeSandwichParser();
 
-    private static final TypeSandwichFileRepository INSTANCE =
-            new TypeSandwichFileRepository();
-
-    public static TypeSandwichFileRepository getInstance() {
-        return INSTANCE;
-    }
-
-    private TypeSandwichFileRepository() {
-        super(FILENAME, HEADER, parser,0);
+    public TypeSandwichFileRepository(Path path) {
+        super(path, HEADER, parser,0);
     }
 
     @Override

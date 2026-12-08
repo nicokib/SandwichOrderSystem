@@ -2,6 +2,7 @@ package be.sos.ui.renderer;
 
 import be.sos.model.Sandwich;
 import be.sos.service.SandwichService;
+import be.sos.utils.I18n;
 
 import javax.swing.*;
 import javax.swing.tree.DefaultMutableTreeNode;
@@ -45,7 +46,7 @@ public class SandwichLeafRenderer extends DefaultTreeCellRenderer {
         if (value instanceof DefaultMutableTreeNode node
                 && node.getUserObject() instanceof Sandwich sandwich) {
 
-            String nomComplet = SandwichService.getCompleteSandwichName(sandwich);
+            String nomComplet = sandwich.getCompleteSandwichName(I18n.getCurrentLanguage());
 
             // Encapsuler le texte dans un div HTML de largeur fixe force le retour à la ligne
             lblNom.setText("<html><div style='width: " + LARGEUR_NOM_PX + "px;'>" + nomComplet + "</div></html>");

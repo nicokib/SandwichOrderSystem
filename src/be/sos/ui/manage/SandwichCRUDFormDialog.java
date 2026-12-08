@@ -1,5 +1,6 @@
 package be.sos.ui.manage;
 
+import be.sos.config.AppContext;
 import be.sos.enumeration.Language;
 import be.sos.model.Ingredient;
 import be.sos.model.Sandwich;
@@ -28,11 +29,13 @@ public class SandwichCRUDFormDialog extends JDialog {
         ActionMode(String titre) { this.titre = titre; }
     }
 
-    DefaultComboBoxModel<TypeSandwich> modelTypeSandwiches= new DefaultComboBoxModel<>();
+    private final AppContext context;
+
+    private final DefaultComboBoxModel<TypeSandwich> modelTypeSandwiches= new DefaultComboBoxModel<>();
     private final JComboBox<TypeSandwich> comboTypeSandwiches = new JComboBox<>( modelTypeSandwiches );
     private final Map<Language,JTextField> txtNames = new EnumMap<>(Language.class);
     private final JTextField txtPrice = new JTextField(10);
-    private final JCheckBox cruditesCheck = new JCheckBox(I18n.getMessage("crudities.not.available"));
+    private final JCheckBox cruditesCheck = new JCheckBox(I18n.getMessage("label.crudities.available"));
     private final DefaultListModel<Ingredient> modelIngredients = new DefaultListModel<>();
     private final JList<Ingredient> listIngredients = new JList<>(modelIngredients);
 
@@ -40,10 +43,13 @@ public class SandwichCRUDFormDialog extends JDialog {
     private final ActionMode mode;
     private boolean okClicked = false;
 
-    public SandwichCRUDFormDialog(Frame parent, ActionMode mode, Sandwich sandwich) {
+
+
+    public SandwichCRUDFormDialog(Frame parent, ActionMode mode, Sandwich sandwich, AppContext context) {
         super(parent, mode.titre, true);
         this.mode = mode;
         this.sandwich = sandwich;
+        this.context = context;
 
         buildUI();
         loadData();
@@ -76,7 +82,7 @@ public class SandwichCRUDFormDialog extends JDialog {
         gbc.weightx = 1.0; gbc.weighty = 1.0;
         gbc.fill = GridBagConstraints.BOTH;
         gbc.insets = new Insets(0, 12, 12, 12);
-        modelTypeSandwiches.addAll(TypeSandwichService.getAllTypeSandwiches());
+        modelTypeSandwiches.addAll(context.getTypeSandwichService().getAllTypeSandwiches());
         comboTypeSandwiches.setRenderer(new TypeSandwichListCellRenderer("-- " + I18n.getMessage("select.type.sandwich")  + " --"));
         panel.add(comboTypeSandwiches, gbc);
 
@@ -191,6 +197,7 @@ public class SandwichCRUDFormDialog extends JDialog {
                     txtNames.get(language).setText(sandwich.getName(language));
                 }
                 txtPrice.setText(String.valueOf(sandwich.getPrice()));
+                cruditesCheck.setSelected(sandwich.isCruditiesOptionAvailable());
                 if (sandwich.getIngredients() != null) {
                     for (Ingredient ing : sandwich.getIngredients()) {
                         modelIngredients.addElement(ing);

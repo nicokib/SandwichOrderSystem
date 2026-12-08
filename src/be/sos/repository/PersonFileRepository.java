@@ -4,6 +4,7 @@ import be.sos.model.Person;
 import be.sos.parser.PersonParser;
 import be.sos.utils.CommonData;
 
+import java.nio.file.Path;
 import java.util.Optional;
 
 public class PersonFileRepository
@@ -15,15 +16,8 @@ public class PersonFileRepository
 
     private static final PersonParser parser = new PersonParser();
 
-    private static final PersonFileRepository INSTANCE =
-            new PersonFileRepository();
-
-    public static PersonFileRepository getInstance() {
-        return INSTANCE;
-    }
-
-    private PersonFileRepository() {
-        super(FILENAME, HEADER, parser,0);
+    public PersonFileRepository(Path path) {
+        super(path, HEADER, parser,0);
     }
 
     @Override

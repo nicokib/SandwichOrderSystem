@@ -1,4 +1,4 @@
-package be.sos;
+package be.sos.utils;
 
 public class StringUtils {
     public static String capitalize(String str) {

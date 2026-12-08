@@ -14,19 +14,25 @@ public class CurrentUser {
     private static Session currentSession;
     private static List<Session> activeSessions;
 
-    public static Person getUser() {
+    private final SessionService sessionService;
+
+    public CurrentUser(SessionService sessionService) {
+        this.sessionService = sessionService;
+    }
+
+    public Person getUser() {
         return user;
     }
 
-    public static void setUser(Person newUser) {
+    public void setUser(Person newUser) {
         user = newUser;
     }
 
-    public static List<Session> getActiveSessions() {
+    public List<Session> getActiveSessions() {
         return activeSessions;
     }
 
-    public static void initCurrentSession() {
-        activeSessions = SessionService.getSessionOfAnUser(user, LocalDate.now());
+    public void initCurrentSession() {
+        activeSessions = sessionService.getSessionOfAnUser(user, LocalDate.now());
     }
 }

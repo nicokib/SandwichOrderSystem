@@ -1,6 +1,7 @@
 package be.sos.app;
 
-import be.sos.StringUtils;
+import be.sos.config.AppContext;
+import be.sos.utils.StringUtils;
 import be.sos.enumeration.BreadType;
 import be.sos.model.*;
 import be.sos.service.OrderService;
@@ -10,7 +11,6 @@ import be.sos.utils.I18n;
 import be.sos.utils.ScannerUtils;
 import be.sos.utils.TextFormatter;
 
-import javax.crypto.spec.PSource;
 import java.time.LocalDate;
 import java.util.*;
 import java.util.stream.Collectors;
@@ -19,31 +19,42 @@ public class OrderSandwich {
     private static List<Sandwich>lstSandwich = new ArrayList<>();
     private static List<SandwichWithOptions> sandwichesOrder = new ArrayList<>();
 
+    private final AppContext appContext;
+    private final OrderService orderService;
+    private final SandwichService sandwichService;
 
-    public static void menu() {
-        Person user = CurrentUser.getUser();
+
+    public OrderSandwich(AppContext appContext) {
+        this.appContext = appContext;
+        this.orderService = appContext.getOrderService();
+        this.sandwichService = appContext.getSandwichService();
+    }
+
+
+    public void menu() {
+        CurrentUser currentUser = appContext.getCurrentUser();
+        Person user = currentUser.getUser();
         Session currentSession;
         // Si une seule session on prend celle la
-        if(CurrentUser.getActiveSessions().size() == 1) {
-            currentSession = selectCurrentSession(CurrentUser.getActiveSessions());
+        if(currentUser.getActiveSessions().size() == 1) {
+            currentSession = selectCurrentSession(currentUser.getActiveSessions());
         }
         else
         {
-            currentSession = CurrentUser.getActiveSessions().getFirst();
+            currentSession = currentUser.getActiveSessions().getFirst();
         }
-
 
         int choiceSandwich;
         String remarks = "";
 
-        List<Order> existingOrder = OrderService.findAllOrderByOrdererAndDate(user, LocalDate.now());
+        List<Order> existingOrder = orderService.findAllOrderByOrdererAndDate(user, LocalDate.now());
         if(!existingOrder.isEmpty()) {
             System.out.println(I18n.getMessage("msg.order.already.exists"));
             System.out.println();
             displayOrderInfos(existingOrder.getFirst());
 
             if(!ScannerUtils.readYesNo(I18n.getMessage("question.delete.order"))) {
-                OrderService.deleteOrder(existingOrder.getFirst());
+                orderService.deleteOrder(existingOrder.getFirst());
             }
         }
 
@@ -104,15 +115,14 @@ public class OrderSandwich {
 
         if(orderConfirmed) {
 
-            if(OrderService.createOrder(newOrder)){
+            if(orderService.createOrder(newOrder)){
                 System.out.println(I18n.getMessage("successfull.order") );
             }
 
         }
     }
 
-
-    private static Session selectCurrentSession(List<Session> lstSession){
+    private Session selectCurrentSession(List<Session> lstSession){
         System.out.println(I18n.getMessage("msg.different.course.same.time"));
         System.out.println(I18n.getMessage("question.select.session.today"));
         int nbrsession = 0;
@@ -123,8 +133,7 @@ public class OrderSandwich {
         return lstSession.get(numSession - 1);
     }
 
-
-    private static void displayOrderInfos(Order order) {
+    private void displayOrderInfos(Order order) {
         System.out.println(I18n.getMessage("label.name") + order.getOrderer().getFirstName() + " " + order.getOrderer().getLastName());
         System.out.println(I18n.getMessage("label.training") + order.getSession().getCourse().getTitle());
         System.out.println(I18n.getMessage("label.nbrSandwiches") + order.getSandwiches().size());
@@ -139,18 +148,17 @@ public class OrderSandwich {
         System.out.println(I18n.getMessage("label.total.price") + order.getTotalPrice());
     }
 
-
-    public static void loadSandwichMenu() {
-        lstSandwich = SandwichService.getAllSandwiches().stream()
+    public void loadSandwichMenu() {
+        lstSandwich = sandwichService.getAllSandwiches().stream()
                 .sorted(Comparator.comparingInt(s ->  s.getTypeSandwich().getId()))
                 .collect(Collectors.toList());
     }
 
-    public static void displaySandwichMenu() {
+    public void displaySandwichMenu() {
         int numSandwich = 0;
         for(Sandwich sandwich : lstSandwich)
         {
-            String sandwichEntry = (++numSandwich) + ". " + SandwichService.getCompleteSandwichName(sandwich);
+            String sandwichEntry = (++numSandwich) + ". " + sandwich.getCompleteSandwichName(I18n.getCurrentLanguage());
             List<String> nameLines = TextFormatter.wrapText(sandwichEntry,60);
             for (int i = 0; i < nameLines.size(); i++) {
                 if (i == 0) {

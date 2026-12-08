@@ -11,6 +11,7 @@ public interface Repository<T, ID> {
     T addWithId(T elt);
     T update(T elt);
     void delete(ID id);
+    void clearAll();
     int getSize();
     String getHeaderFile();
 }

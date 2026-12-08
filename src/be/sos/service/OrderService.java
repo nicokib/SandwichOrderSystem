@@ -22,27 +22,36 @@ import java.util.function.Function;
 import java.util.stream.Collectors;
 
 public class OrderService {
-    private static final OrderRepository orderRepository = OrderFileRepository.getInstance();
+    private final OrderRepository orderRepository;
+    private final CurrentUser currentUser;
+
     private static final DateTimeFormatter dtf = DateTimeFormatter.ofPattern("dd/MM/yyyy");
 
+    public OrderService(OrderRepository orderRepository, CurrentUser currentUser) {
+        this.orderRepository = orderRepository;
+        this.currentUser = currentUser;
+    }
 
-    public static boolean createOrder(Order order) {
+    public boolean createOrder(Order order) {
         Order createOrder = orderRepository.add(order);
         return createOrder.getOrderer() != null;
     }
 
-    public static void deleteOrder(Order order) {
+    public void deleteOrder(Order order) {
         if(order.getDate().isBefore(LocalDate.now())) {
             throw new IllegalArgumentException("Delete order impossible: You cannot remove a order in the past...");
         }
-        if(!CurrentUser.getUser().equals(order.getOrderer())) {
+        if(!currentUser.getUser().equals(order.getOrderer())) {
             throw new IllegalArgumentException("Delete order impossible: You can only remove you order...");
         }
         orderRepository.delete(order.getId());
     }
 
+    public void clearAllOrders() {
+        orderRepository.clearAll();
+    }
 
-    public static Map<Integer, Double> getTotalPricePerMonth(int year) {
+    public Map<Integer, Double> getTotalPricePerMonth(int year) {
         return orderRepository.findAll().stream()
                 .filter(o -> o.getDate().getYear() == year)
                 .collect(Collectors.groupingBy(
@@ -54,9 +63,7 @@ public class OrderService {
                 ));
     }
 
-
-
-    public static List<StatSandwich> getSandwichesStatistics() {
+    public List<StatSandwich> getSandwichesStatistics() {
         // Count the number of occurences for each sandwich
         Map<SandwichWithOptions, Long> counting = orderRepository.findAll().stream()
                 .flatMap(order -> order.getSandwiches().stream())
@@ -86,7 +93,7 @@ public class OrderService {
                 .collect(Collectors.toList());
     }
 
-    public static void createReport(LocalDate reportDate) {
+    public void createReport(LocalDate reportDate) {
         Language reportLanguage = Language.NL;
         DateTimeFormatter dtfReportFile = DateTimeFormatter.ofPattern("yyyy-MM-dd");
 
@@ -189,10 +196,13 @@ public class OrderService {
         }
     }
 
-    public static List<Order> findAllOrderByOrdererAndDate(Person orderer, LocalDate date) {
+    public List<Order> findAllOrderByOrdererAndDate(Person orderer, LocalDate date) {
         return orderRepository.findAll().stream()
                 .filter(order -> order.getOrderer().equals(orderer) && order.getDate().equals(date))
                 .collect(Collectors.toList());
     }
 
+    public String getHeaderFile() {
+        return orderRepository.getHeaderFile();
+    }
 }

@@ -15,15 +15,15 @@ import java.util.stream.Stream;
 
 public abstract class AbstractFileRepository<T extends Identifiable<ID>, ID extends Comparable<ID>> implements Repository<T, ID> {
 
-protected final Path filename;
+    protected final Path path;
     protected final String headerFile;
 
     protected List<T> elements = new ArrayList<>();
     protected ID lastId;
     protected Parser<T> parser;
 
-    protected AbstractFileRepository(String filename, String headerFile, Parser<T> parser, ID initialId) {
-        this.filename = Path.of(filename);
+    public AbstractFileRepository(Path path, String headerFile, Parser<T> parser, ID initialId) {
+        this.path = path;
         this.headerFile = headerFile;
         this.parser = parser;
         this.lastId = initialId;
@@ -120,14 +120,26 @@ protected final Path filename;
         writeAllFile();
     }
 
-    protected void loadAllFile() {
-        try (Stream<String> lines = Files.lines(filename)) {
+    @Override
+    public void clearAll() {
+        elements.clear();
+        writeAllFile();
+    }
 
-            elements = lines
-                    .skip(headerFile == null ? 0 : 1)
-                    .filter(line -> !line.isBlank())
-                    .map(parser::parse)
-                    .collect(Collectors.toList());
+    protected void loadAllFile() {
+        try {
+            if (Files.notExists(path) || Files.size(path) == 0) {
+                elements = new ArrayList<>();
+                return;
+            }
+
+            try (Stream<String> lines = Files.lines(path)) {
+                elements = lines
+                        .skip(headerFile == null ? 0 : 1)
+                        .filter(line -> !line.isBlank())
+                        .map(parser::parse)
+                        .collect(Collectors.toList());
+            }
 
             lastId = elements.stream()
                     .map(T::getId)
@@ -150,7 +162,7 @@ protected final Path filename;
         }
 
         try {
-            Files.write(filename, lines, StandardCharsets.UTF_8);
+            Files.write(path, lines, StandardCharsets.UTF_8);
         } catch (IOException e) {
             throw new RuntimeException(
                     getRepositoryName() + " Write File Error", e);
@@ -160,7 +172,7 @@ protected final Path filename;
     protected void appendRecordToFile(T elt) {
         try {
             Files.writeString(
-                    filename,
+                    path,
                     parser.format(elt) + System.lineSeparator(),
                     StandardCharsets.UTF_8,
                     StandardOpenOption.CREATE,

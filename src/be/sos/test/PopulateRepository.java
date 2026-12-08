@@ -1,11 +1,13 @@
 package be.sos.test;
 
 
+import be.sos.config.AppContext;
 import be.sos.enumeration.BreadType;
 import be.sos.enumeration.Language;
 import be.sos.enumeration.PersonRole;
 import be.sos.model.*;
 import be.sos.repository.*;
+import be.sos.service.*;
 import be.sos.utils.CommonData;
 import be.sos.utils.PasswordUtils;
 import be.sos.utils.RandomUtils;
@@ -22,6 +24,8 @@ import java.util.Map;
 
 public class PopulateRepository {
 
+    AppContext appContext  = AppContext.initialize();
+
     @Test
     void populateFiles() {
         populateTypeSandwichRepo();
@@ -32,26 +36,11 @@ public class PopulateRepository {
         populateOrderRepo();
     }
 
-
-
-
     void populateTypeSandwichRepo() {
-        String filename = CommonData.getPathData() + "/typeSandwiches.csv";
-        try {
-            Files.writeString(Path.of(filename), "");
-        } catch (IOException e) {
-            System.out.println("Impossible to create the file \"" + filename +"\"");
-            throw new RuntimeException(e);
-        }
 
-        TypeSandwichRepository typeSandwichRepository = TypeSandwichFileRepository.getInstance();
+        TypeSandwichService typeSandwichService = appContext.getTypeSandwichService();
 
-        try {
-            Files.writeString(Path.of(filename), typeSandwichRepository.getHeaderFile()+"\n");
-        } catch (IOException e) {
-            System.out.println("Impossible to write the header of the file \"" + filename +"\"");
-            throw new RuntimeException(e);
-        }
+         typeSandwichService.clearAllTypeSandwiches();
 
         List<TypeSandwich> typeSandwichList = List.of(
                 new TypeSandwich(1, "Viandes", "Vlees"),
@@ -61,100 +50,71 @@ public class PopulateRepository {
                 new TypeSandwich(5, "Végétarien", "Vegetarische specials")
         );
         for (TypeSandwich typeSandwich : typeSandwichList) {
-            typeSandwichRepository.addWithId(typeSandwich);
+            typeSandwichService.addTypeSandwichWithId(typeSandwich);
         }
     }
 
 
     void populateSandwichRepo() {
-        String filename = CommonData.getPathData() + "/sandwiches.csv";
-        try {
-            Files.writeString(Path.of(filename), "");
-        } catch (IOException e) {
-            System.out.println("Impossible to create the file \"" + filename +"\"");
-            throw new RuntimeException(e);
-        }
 
-        SandwichRepository sandwichRepository = SandwichFileRepository.getInstance();
-        TypeSandwichRepository typeSandwichRepository = TypeSandwichFileRepository.getInstance();
+        SandwichService sandwichService = appContext.getSandwichService();
+        TypeSandwichService typeSandwichService = appContext.getTypeSandwichService();
 
-        try {
-            Files.writeString(Path.of(filename), sandwichRepository.getHeaderFile()+"\n");
-        } catch (IOException e) {
-            System.out.println("Impossible to write the header of the file \"" + filename +"\"");
-            throw new RuntimeException(e);
-        }
-
-
+        sandwichService.clearAllSandwiches();
 
         List<Sandwich> sandwichList = List.of(
-            new Sandwich(1, Map.of(Language.FR, "Jambon", Language.NL, "Hesp"), typeSandwichRepository.findById(1).get(),3.50, true, null),
-            new Sandwich(2, Map.of(Language.FR, "Rosbif", Language.NL, "Rosbief"), typeSandwichRepository.findById(1).get(),4.00, true, null),
-            new Sandwich(3, Map.of(Language.FR, "Jambon de Parme", Language.NL, "Parmaham"), typeSandwichRepository.findById(1).get(),3.50, true, null),
-            new Sandwich(4, Map.of(Language.FR, "Americain préparé", Language.NL, "Americain préparé"), typeSandwichRepository.findById(1).get(),3.50, true, null),
-            new Sandwich(5, Map.of(Language.FR, "Martino", Language.NL, "Martino"), typeSandwichRepository.findById(1).get(),3.75, true, null),
-            new Sandwich(6, Map.of(Language.FR, "Salami", Language.NL, "Salami"), typeSandwichRepository.findById(1).get(),3.50, true, null),
-            new Sandwich(7, Map.of(Language.FR, "Salade de viande", Language.NL, "Vleessla"), typeSandwichRepository.findById(1).get(),3.50, true, null),
-            new Sandwich(8, Map.of(Language.FR, "Jambon + fromage", Language.NL, "Hesp + kaas"), typeSandwichRepository.findById(1).get(),3.75,  true, null),
-            new Sandwich(9, Map.of(Language.FR, "Poulet curry", Language.NL, "Kip curry"), typeSandwichRepository.findById(1).get(),3.50, true, null),
-            new Sandwich(10, Map.of(Language.FR, "Salade de poulet", Language.NL, "Kipsla"), typeSandwichRepository.findById(1).get(),3.50, true, null),
-            new Sandwich(11, Map.of(Language.FR, "Gouda", Language.NL, "Hollandse kaas"), typeSandwichRepository.findById(2).get(),3.50, true, null),
-            new Sandwich(12, Map.of(Language.FR, "Brie", Language.NL, "Brie"), typeSandwichRepository.findById(2).get(),3.75, true, null),
-            new Sandwich(13, Map.of(Language.FR, "Salade de crevettes", Language.NL, "Garnaalsla"), typeSandwichRepository.findById(3).get(),4.25, true, null),
-            new Sandwich(14, Map.of(Language.FR, "Salade de thon", Language.NL, "Tonijnsla"), typeSandwichRepository.findById(3).get(),3.50, true, null),
-            new Sandwich(15, Map.of(Language.FR, "Salade de thon piquant", Language.NL, "Pikante tonijnsla"), typeSandwichRepository.findById(3).get(),3.50, true, null),
-            new Sandwich(16, Map.of(Language.FR, "Salade de saumon", Language.NL, "Zalmsla"), typeSandwichRepository.findById(3).get(),4.50, true, null),
-            new Sandwich(17, Map.of(Language.FR, "Salade de saumon fumé", Language.NL, "Gerookte zalmsla"), typeSandwichRepository.findById(3).get(),4.50, true, null),
-            new Sandwich(18, Map.of(Language.FR, "Salade de crabe", Language.NL, "Krabsla"), typeSandwichRepository.findById(3).get(),4.50, true, null),
-            new Sandwich(19, Map.of(Language.FR, "Pinky", Language.NL, "Pinky"), typeSandwichRepository.findById(4).get(),4.50,false,
+            new Sandwich(1, Map.of(Language.FR, "Jambon", Language.NL, "Hesp"), typeSandwichService.getTypeSandwichById(1).get(),3.50, true, null),
+            new Sandwich(2, Map.of(Language.FR, "Rosbif", Language.NL, "Rosbief"), typeSandwichService.getTypeSandwichById(1).get(),4.00, true, null),
+            new Sandwich(3, Map.of(Language.FR, "Jambon de Parme", Language.NL, "Parmaham"), typeSandwichService.getTypeSandwichById(1).get(),3.50, true, null),
+            new Sandwich(4, Map.of(Language.FR, "Americain préparé", Language.NL, "Americain préparé"), typeSandwichService.getTypeSandwichById(1).get(),3.50, true, null),
+            new Sandwich(5, Map.of(Language.FR, "Martino", Language.NL, "Martino"), typeSandwichService.getTypeSandwichById(1).get(),3.75, true, null),
+            new Sandwich(6, Map.of(Language.FR, "Salami", Language.NL, "Salami"), typeSandwichService.getTypeSandwichById(1).get(),3.50, true, null),
+            new Sandwich(7, Map.of(Language.FR, "Salade de viande", Language.NL, "Vleessla"), typeSandwichService.getTypeSandwichById(1).get(),3.50, true, null),
+            new Sandwich(8, Map.of(Language.FR, "Jambon + fromage", Language.NL, "Hesp + kaas"), typeSandwichService.getTypeSandwichById(1).get(),3.75,  true, null),
+            new Sandwich(9, Map.of(Language.FR, "Poulet curry", Language.NL, "Kip curry"), typeSandwichService.getTypeSandwichById(1).get(),3.50, true, null),
+            new Sandwich(10, Map.of(Language.FR, "Salade de poulet", Language.NL, "Kipsla"), typeSandwichService.getTypeSandwichById(1).get(),3.50, true, null),
+            new Sandwich(11, Map.of(Language.FR, "Gouda", Language.NL, "Hollandse kaas"), typeSandwichService.getTypeSandwichById(2).get(),3.50, true, null),
+            new Sandwich(12, Map.of(Language.FR, "Brie", Language.NL, "Brie"), typeSandwichService.getTypeSandwichById(2).get(),3.75, true, null),
+            new Sandwich(13, Map.of(Language.FR, "Salade de crevettes", Language.NL, "Garnaalsla"), typeSandwichService.getTypeSandwichById(3).get(),4.25, true, null),
+            new Sandwich(14, Map.of(Language.FR, "Salade de thon", Language.NL, "Tonijnsla"), typeSandwichService.getTypeSandwichById(3).get(),3.50, true, null),
+            new Sandwich(15, Map.of(Language.FR, "Salade de thon piquant", Language.NL, "Pikante tonijnsla"), typeSandwichService.getTypeSandwichById(3).get(),3.50, true, null),
+            new Sandwich(16, Map.of(Language.FR, "Salade de saumon", Language.NL, "Zalmsla"), typeSandwichService.getTypeSandwichById(3).get(),4.50, true, null),
+            new Sandwich(17, Map.of(Language.FR, "Salade de saumon fumé", Language.NL, "Gerookte zalmsla"), typeSandwichService.getTypeSandwichById(3).get(),4.50, true, null),
+            new Sandwich(18, Map.of(Language.FR, "Salade de crabe", Language.NL, "Krabsla"), typeSandwichService.getTypeSandwichById(3).get(),4.50, true, null),
+            new Sandwich(19, Map.of(Language.FR, "Pinky", Language.NL, "Pinky"), typeSandwichService.getTypeSandwichById(4).get(),4.50,false,
                     List.<Ingredient>of(new Ingredient("salade","sla"), new Ingredient("tomates","tomaat"), new Ingredient("oeufs","ei"), new Ingredient("filet de hareng","haringfilet"), new Ingredient("tartare","tartaar"))),
-            new Sandwich(20, Map.of(Language.FR, "Hawaiien", Language.NL, "Hawaiibroodje"), typeSandwichRepository.findById(4).get(),4.50,false,
+            new Sandwich(20, Map.of(Language.FR, "Hawaiien", Language.NL, "Hawaiibroodje"), typeSandwichService.getTypeSandwichById(4).get(),4.50,false,
                     List.<Ingredient>of(new Ingredient("ananas","ananas"), new Ingredient("jambon","hesp"), new Ingredient("fromage","kass"), new Ingredient("sauce de cocktail","cocktailsaus"))),
-            new Sandwich(21, Map.of(Language.FR, "Florida", Language.NL, "Florida"), typeSandwichRepository.findById(4).get(),4.50,false,
+            new Sandwich(21, Map.of(Language.FR, "Florida", Language.NL, "Florida"), typeSandwichService.getTypeSandwichById(4).get(),4.50,false,
                     List.<Ingredient>of(new Ingredient("salade","sla"), new Ingredient("ananas","ananas"), new Ingredient("blanc de poulet","kipfilet"), new Ingredient("sauce de cocktail","cocktailsaus"))),
-            new Sandwich(22, Map.of(Language.FR, "Primus", Language.NL, "Primus"), typeSandwichRepository.findById(4).get(),4.50,false,
+            new Sandwich(22, Map.of(Language.FR, "Primus", Language.NL, "Primus"), typeSandwichService.getTypeSandwichById(4).get(),4.50,false,
                     List.<Ingredient>of(new Ingredient("salade","sla"), new Ingredient("pêches","perzik"), new Ingredient("salade de thon","tonijnsla"))),
-                new Sandwich(23, Map.of(Language.FR, "Milano", Language.NL, "Milano"), typeSandwichRepository.findById(4).get(),4.50,false,
+                new Sandwich(23, Map.of(Language.FR, "Milano", Language.NL, "Milano"), typeSandwichService.getTypeSandwichById(4).get(),4.50,false,
                         List.<Ingredient>of(new Ingredient("salade","sla"), new Ingredient("tomates","tomaat"), new Ingredient("cornichon","augruk"), new Ingredient("salami","salami"), new Ingredient("tartare","tartaar"))),
-            new Sandwich(24, Map.of(Language.FR, "Ardenne", Language.NL, "Ardenne"), typeSandwichRepository.findById(4).get(),4.50,false,
+            new Sandwich(24, Map.of(Language.FR, "Ardenne", Language.NL, "Ardenne"), typeSandwichService.getTypeSandwichById(4).get(),4.50,false,
                     List.<Ingredient>of(new Ingredient("rucola","rucola"), new Ingredient("tomates","tomaat"), new Ingredient("jambon de Parme","parmaham"), new Ingredient("sauce de cocktail","cocktailsaus"))),
-            new Sandwich(25, Map.of(Language.FR, "Maya", Language.NL, "Maya"), typeSandwichRepository.findById(5).get(),5.00,false,
+            new Sandwich(25, Map.of(Language.FR, "Maya", Language.NL, "Maya"), typeSandwichService.getTypeSandwichById(5).get(),5.00,false,
                     List.<Ingredient>of(new Ingredient("rucola","rucola"), new Ingredient("brie","brie"), new Ingredient("miel","honing"), new Ingredient("pêche","perzik"))),
-            new Sandwich(26, Map.of(Language.FR, "Fromage du chèvre", Language.NL, "Broodje geitenkaas"), typeSandwichRepository.findById(5).get(),5.00,false,
+            new Sandwich(26, Map.of(Language.FR, "Fromage du chèvre", Language.NL, "Broodje geitenkaas"), typeSandwichService.getTypeSandwichById(5).get(),5.00,false,
                     List.<Ingredient>of(new Ingredient("fromage de chèvre","geitenkaas"), new Ingredient("miel","honing"), new Ingredient("noix","walnoten"), new Ingredient("rucola","rucola"))),
-            new Sandwich(27, Map.of(Language.FR, "Printemps", Language.NL, "Lentebroodje"), typeSandwichRepository.findById(5).get(),5.00,false,
+            new Sandwich(27, Map.of(Language.FR, "Printemps", Language.NL, "Lentebroodje"), typeSandwichService.getTypeSandwichById(5).get(),5.00,false,
                     List.<Ingredient>of(new Ingredient("salade celeri","seldersla"), new Ingredient("carottes","wortel"), new Ingredient("ananas","ananas"))),
-            new Sandwich(28, Map.of(Language.FR, "Mozzarella", Language.NL, "Mozzarella"), typeSandwichRepository.findById(5).get(),4.75,false,
+            new Sandwich(28, Map.of(Language.FR, "Mozzarella", Language.NL, "Mozzarella"), typeSandwichService.getTypeSandwichById(5).get(),4.75,false,
                     List.<Ingredient>of(new Ingredient("huile d'olive","olijfolie"), new Ingredient("sel","zout"), new Ingredient("poivre","peper"), new Ingredient("basilic","basilicum"), new Ingredient("tomates","tomaat"))),
-            new Sandwich(29, Map.of(Language.FR, "\"Santé\"", Language.NL, "Gezond"), typeSandwichRepository.findById(5).get(),5.00,false,
+            new Sandwich(29, Map.of(Language.FR, "\"Santé\"", Language.NL, "Gezond"), typeSandwichService.getTypeSandwichById(5).get(),5.00,false,
                     List.<Ingredient>of(new Ingredient("salade","sla"), new Ingredient("tomates","tomaat"), new Ingredient("salade de céleri","seldersla"), new Ingredient("carottes","wortel"), new Ingredient("concombre","komkommer"), new Ingredient("oeuf","ei"), new Ingredient("mayo","mayo"))),
-            new Sandwich(30, Map.of(Language.FR, "Végan", Language.NL, "Vegan  broodje"), typeSandwichRepository.findById(5).get(),4.00,false,
+            new Sandwich(30, Map.of(Language.FR, "Végan", Language.NL, "Vegan  broodje"), typeSandwichService.getTypeSandwichById(5).get(),4.00,false,
                     List.<Ingredient>of(new Ingredient("salade végane au curry","vegan curry"), new Ingredient("salade","sla"), new Ingredient("tomate","tomaat"), new Ingredient("carottes","wortel"), new Ingredient("concombre","komkommer"), new Ingredient("maïs","maïs"), new Ingredient("rucola","rucola"), new Ingredient("ananas","ananas")))
                 );
         for (Sandwich sandwich : sandwichList) {
-            sandwichRepository.addWithId(sandwich);
+            sandwichService.addSandwichWithId(sandwich);
         }
     }
 
     void populatePersonRepo() {
 
-        String filename = CommonData.getPathData() + "/persons.csv";
-        try {
-            Files.writeString(Path.of(filename), "");
-        } catch (IOException e) {
-            System.out.println("Impossible to create the file \"" + filename +"\"");
-            throw new RuntimeException(e);
-        }
-
-        PersonRepository personRepository = PersonFileRepository.getInstance();
-
-        try {
-            Files.writeString(Path.of(filename), personRepository.getHeaderFile()+"\n");
-        } catch (IOException e) {
-            System.out.println("Impossible to write the header of the file \"" + filename +"\"");
-            throw new RuntimeException(e);
-        }
-
+        PersonService personService = appContext.getPersonService();
+        personService.clearAllPersons();
 
         List<Person> personList = List.of(
                 new Person(1, PersonRole.INSTRUCTOR, "Harry", "Potter", Language.NL, "1@1.be", PasswordUtils.hashPassword("1234")),
@@ -180,26 +140,14 @@ public class PopulateRepository {
         );
 
         for (Person person : personList) {
-            personRepository.addWithId(person);
+            personService.addPersonWithId(person);
         }
     }
 
     void populateCourseRepo() {
-        String filename = CommonData.getPathData() + "/courses.csv";
-        try {
-            Files.writeString(Path.of(filename), "");
-        } catch (IOException e) {
-            System.out.println("Impossible to create the file \"" + filename +"\"");
-            throw new RuntimeException(e);
-        }
-        CourseRepository courseRepository = CourseFileRepository.getInstance();
 
-        try {
-            Files.writeString(Path.of(filename), courseRepository.getHeaderFile()+"\n");
-        } catch (IOException e) {
-            System.out.println("Impossible to write the header of the file \"" + filename +"\"");
-            throw new RuntimeException(e);
-        }
+        CourseService courseService = appContext.getCourseService();
+        courseService.clearAllCourses();
 
         List<Course> courseList = List.of(
                 new Course(1, "Java Programming"),
@@ -215,101 +163,67 @@ public class PopulateRepository {
 
         );
         for (Course course : courseList) {
-            courseRepository.addWithId(course);
+            courseService.addCourseWithId(course);
         }
     }
 
 
     void populateSessionRepo() {
 
-        String filename = CommonData.getPathData() + "/sessions.csv";
-        try {
-            Files.writeString(Path.of(filename), "");
-        } catch (IOException e) {
-            System.out.println("Impossible to create the file \"" + filename +"\"");
-            throw new RuntimeException(e);
-        }
+        SessionService sessionService = appContext.getSessionService();
+        sessionService.clearAllSessions();
 
-        SessionRepository sessionpersonRepository = SessionFileRepository.getInstance();
-
-        try {
-            Files.writeString(Path.of(filename), sessionpersonRepository.getHeaderFile()+"\n");
-        } catch (IOException e) {
-            System.out.println("Impossible to write the header of the file \"" + filename +"\"");
-            throw new RuntimeException(e);
-        }
-
-        CourseRepository cr = CourseFileRepository.getInstance();
-        PersonRepository pr = PersonFileRepository.getInstance();
+        CourseService cr = appContext.getCourseService();
+        PersonService pr = appContext.getPersonService();
         DateTimeFormatter dtf = DateTimeFormatter.ofPattern("d/M/yyyy");
 
         //     public Session(Long id, Course course, LocalDate startDate, LocalDate endDate, String location, Person instructor, List<Person> students) {
         List<Session> sessionList = List.of(
-                new Session(1L, cr.findById(1).get(), LocalDate.parse("1/12/2024", dtf), LocalDate.parse("15/12/2024", dtf), "Brussel", pr.findById(1).get(), pr.findByIds(List.of(6,8,12,15,16))),
-                new Session(2L, cr.findById(2).get(), LocalDate.parse("1/1/2025", dtf), LocalDate.parse("15/2/2025", dtf), "Brussel", pr.findById(2).get(), pr.findByIds(List.of(6,8,12,15,16))),
-                new Session(3L, cr.findById(5).get(), LocalDate.parse("1/5/2025", dtf), LocalDate.parse("18/5/2025", dtf), "Brussel", pr.findById(4).get(), pr.findByIds(List.of(6,8,12,15,16))),
-                new Session(4L, cr.findById(7).get(), LocalDate.parse("1/9/2025", dtf), LocalDate.parse("15/12/2025", dtf), "Brussel", pr.findById(2).get(), pr.findByIds(List.of(6,8,12,15,16))),
-                new Session(5L, cr.findById(1).get(), LocalDate.parse("1/12/2025", dtf), LocalDate.parse("15/12/2026", dtf), "Brussel", pr.findById(3).get(), pr.findByIds(List.of(6,8,12,15,16))),
-                new Session(6L, cr.findById(8).get(), LocalDate.parse("1/12/2026", dtf), LocalDate.parse("15/12/2026", dtf), "Brussel", pr.findById(4).get(), pr.findByIds(List.of(6,8,12,15,16))),
-                new Session(7L, cr.findById(6).get(), LocalDate.parse("1/5/2026", dtf), LocalDate.parse("15/6/2026", dtf), "Brussel", pr.findById(1).get(), pr.findByIds(List.of(6,8,12,15,16))),
-                new Session(8L, cr.findById(9).get(), LocalDate.parse("1/5/2026", dtf), LocalDate.parse("15/5/2026", dtf), "Brussel", pr.findById(2).get(), pr.findByIds(List.of(6,8,12,15,16))),
-                new Session(9L, cr.findById(3).get(), LocalDate.now().minusDays(16), LocalDate.now().minusDays(2), "Brussel", pr.findById(1).get(), pr.findByIds(List.of(6,8,12,15,16))),
-                new Session(10L, cr.findById(5).get(), LocalDate.now().plusDays(3), LocalDate.now().plusDays(15), "Brussel", pr.findById(3).get(), pr.findByIds(List.of(6,8,12,15,16))),
-                new Session(11L, cr.findById(5).get(), LocalDate.now().minusDays(1), LocalDate.now().plusDays(3), "Brussel", pr.findById(1).get(), pr.findByIds(List.of(6,8,12,15,16))),
-                new Session(12L, cr.findById(5).get(), LocalDate.now().minusDays(3), LocalDate.now().plusDays(3), "Brussel", pr.findById(2).get(), pr.findByIds(List.of(6,8,12,15,16)))
+                new Session(1L, cr.getCourseById(1).get(), LocalDate.parse("1/12/2024", dtf), LocalDate.parse("15/12/2024", dtf), "Brussel", pr.getPersonById(1).get(), pr.getPersonByIds(List.of(6,8,12,15,16))),
+                new Session(2L, cr.getCourseById(2).get(), LocalDate.parse("1/1/2025", dtf), LocalDate.parse("15/2/2025", dtf), "Brussel", pr.getPersonById(2).get(), pr.getPersonByIds(List.of(6,8,12,15,16))),
+                new Session(3L, cr.getCourseById(5).get(), LocalDate.parse("1/5/2025", dtf), LocalDate.parse("18/5/2025", dtf), "Brussel", pr.getPersonById(4).get(), pr.getPersonByIds(List.of(6,8,12,15,16))),
+                new Session(4L, cr.getCourseById(7).get(), LocalDate.parse("1/9/2025", dtf), LocalDate.parse("15/12/2025", dtf), "Brussel", pr.getPersonById(2).get(), pr.getPersonByIds(List.of(6,8,12,15,16))),
+                new Session(5L, cr.getCourseById(1).get(), LocalDate.parse("1/12/2025", dtf), LocalDate.parse("15/12/2026", dtf), "Brussel", pr.getPersonById(3).get(), pr.getPersonByIds(List.of(6,8,12,15,16))),
+                new Session(6L, cr.getCourseById(8).get(), LocalDate.parse("1/12/2026", dtf), LocalDate.parse("15/12/2026", dtf), "Brussel", pr.getPersonById(4).get(), pr.getPersonByIds(List.of(6,8,12,15,16))),
+                new Session(7L, cr.getCourseById(6).get(), LocalDate.parse("1/5/2026", dtf), LocalDate.parse("15/6/2026", dtf), "Brussel", pr.getPersonById(1).get(), pr.getPersonByIds(List.of(6,8,12,15,16))),
+                new Session(8L, cr.getCourseById(9).get(), LocalDate.parse("1/5/2026", dtf), LocalDate.parse("15/5/2026", dtf), "Brussel", pr.getPersonById(2).get(), pr.getPersonByIds(List.of(6,8,12,15,16))),
+                new Session(9L, cr.getCourseById(3).get(), LocalDate.now().minusDays(16), LocalDate.now().minusDays(2), "Brussel", pr.getPersonById(1).get(), pr.getPersonByIds(List.of(6,8,12,15,16))),
+                new Session(10L, cr.getCourseById(5).get(), LocalDate.now().plusDays(3), LocalDate.now().plusDays(15), "Brussel", pr.getPersonById(3).get(), pr.getPersonByIds(List.of(6,8,12,15,16))),
+                new Session(11L, cr.getCourseById(5).get(), LocalDate.now().minusDays(1), LocalDate.now().plusDays(3), "Brussel", pr.getPersonById(1).get(), pr.getPersonByIds(List.of(6,8,12,15,16))),
+                new Session(12L, cr.getCourseById(5).get(), LocalDate.now().minusDays(3), LocalDate.now().plusDays(3), "Brussel", pr.getPersonById(2).get(), pr.getPersonByIds(List.of(6,8,12,15,16)))
         );
 
         for (Session session : sessionList) {
-            sessionpersonRepository.addWithId(session);
+            sessionService.addSessionWithId(session);
         }
     }
 
 
     void populateOrderRepo() {
 
-        String filename = CommonData.getPathData() + "/orders.ndjson";
-        try {
-            Files.writeString(Path.of(filename), "");
-        } catch (IOException e) {
-            System.out.println("Impossible to create the file \"" + filename +"\"");
-            throw new RuntimeException(e);
-        }
+        OrderService orderService = appContext.getOrderService();
+        SessionService sessionService = appContext.getSessionService();
+        SandwichService sandwichService = appContext.getSandwichService();
+        orderService.clearAllOrders();
 
-
-        OrderRepository orderRepository = OrderFileRepository.getInstance();
-
-        /*try {
-            Files.writeString(Path.of(filename), orderRepository.getHeaderFile()+"\n");
-        } catch (IOException e) {
-            System.out.println("Impossible to write the header of the file \"" + filename +"\"");
-            throw new RuntimeException(e);
-        }*/
-
-        SessionRepository sesRepo = SessionFileRepository.getInstance();
-        SandwichRepository sandRepo = SandwichFileRepository.getInstance();
-        PersonRepository pr = PersonFileRepository.getInstance();
-        DateTimeFormatter dtf = DateTimeFormatter.ofPattern("d/M/yyyy");
-
-        //     public Session(Long id, Course course, LocalDate startDate, LocalDate endDate, String location, Person instructor, List<Person> students) {
         List<Order> orderList = new ArrayList<>();
 
         for(long i = 1; i <= 8; i++) {
-            Session session = sesRepo.findById(i).get();
+            Session session = sessionService.getSessionById(i).get();
             for(int j = 0 ; j < 10; j++) {
                 LocalDate date = RandomUtils.randomDate(session.getStartDate(), session.getEndDate());
                 Person orderer = RandomUtils.randomElement(session.getStudents());
                 int nbrSandwich = RandomUtils.randomInt(1,2);
                 List<SandwichWithOptions> sandwichList = new ArrayList<>();
                 for(int k = 0; k < nbrSandwich; k++) {
-                    sandwichList.add(new SandwichWithOptions(RandomUtils.randomElement(sandRepo.findAll()), RandomUtils.randomBoolean(),RandomUtils.randomEnum(BreadType.class)));
+                    sandwichList.add(new SandwichWithOptions(RandomUtils.randomElement(sandwichService.getAllSandwiches()), RandomUtils.randomBoolean(),RandomUtils.randomEnum(BreadType.class)));
                 }
                 orderList.add(new Order(null, date, orderer, session, sandwichList, "Remark" + ((i-1) * 10 + j + 1)));
             }
         }
 
-
         for (Order order : orderList) {
-            orderRepository.add(order);
+            orderService.createOrder(order);
         }
     }
 }

@@ -2,6 +2,8 @@ package be.sos.model;
 
 import be.sos.enumeration.Language;
 import be.sos.repository.Identifiable;
+import be.sos.utils.I18n;
+import be.sos.utils.StringUtils;
 
 import java.lang.reflect.Type;
 import java.util.EnumMap;
@@ -106,5 +108,21 @@ public class Sandwich implements Identifiable<Integer> {
                 ", cruditiesOptionAvailable=" + cruditiesOptionAvailable +
                 ", ingredients=" + ingredients +
                 '}';
+    }
+
+    public String getCompleteSandwichName(Language language) {
+        StringBuilder completeName = new StringBuilder(StringUtils.capitalize(this.getName(language)));
+
+        if(this.getIngredients() != null && !this.getIngredients().isEmpty()) {
+            completeName.append(" (");
+
+            completeName.append(StringUtils.capitalize(this.getIngredients().getFirst().getName(language)));
+            for(int i = 1; i < this.getIngredients().size(); i++) {
+                completeName.append(", ").append(this.getIngredients().get(i).getName(language));
+            }
+            completeName.append(")");
+        }
+
+        return completeName.toString();
     }
 }

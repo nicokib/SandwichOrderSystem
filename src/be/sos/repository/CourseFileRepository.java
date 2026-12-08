@@ -4,24 +4,18 @@ import be.sos.model.Course;
 import be.sos.parser.CourseParser;
 import be.sos.utils.CommonData;
 
+import java.nio.file.Path;
+
 public class CourseFileRepository
         extends AbstractFileRepository<Course, Integer>
         implements CourseRepository {
 
-    private static final String FILENAME = CommonData.getPathData() + "/courses.csv";
     private static final String HEADER = "id;title";
 
     private static final CourseParser parser = new CourseParser();
 
-    private static final CourseFileRepository INSTANCE =
-            new CourseFileRepository();
-
-    public static CourseFileRepository getInstance() {
-        return INSTANCE;
-    }
-
-    private CourseFileRepository() {
-        super(FILENAME, HEADER, parser,0);
+    public CourseFileRepository(Path path) {
+        super(path, HEADER, parser,0);
     }
 
     @Override

@@ -1,8 +1,5 @@
 package be.sos.utils;
 
-import be.sos.enumeration.Language;
-import be.sos.enumeration.YesNo;
-
 import java.io.Console;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;

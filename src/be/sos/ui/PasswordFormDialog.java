@@ -1,6 +1,7 @@
 package be.sos.ui;
 
 
+import be.sos.config.AppContext;
 import be.sos.model.Person;
 import be.sos.service.PersonService;
 import be.sos.utils.CurrentUser;
@@ -11,6 +12,10 @@ import java.util.Optional;
 
 public class PasswordFormDialog extends JDialog {
 
+    AppContext context;
+
+    private final PersonService personService;
+
     private int nbrConnectionTentative = 0;
     private final int maxConnectionTentative = 3;
 
@@ -19,8 +24,10 @@ public class PasswordFormDialog extends JDialog {
 
     private boolean okClicked = false;
 
-    public PasswordFormDialog(Frame parent) {
+    public PasswordFormDialog(Frame parent, AppContext context) {
         super(parent, "Sandwich Order System", true);
+        this.context = context;
+        personService = context.getPersonService();
 
         buildUI();
 
@@ -90,7 +97,7 @@ public class PasswordFormDialog extends JDialog {
         String password = txtPassword.getText();
 
 
-        Optional<Person> optUser = PersonService.validateCredentials(user, password);
+        Optional<Person> optUser = personService.validateCredentials(user, password);
         if(optUser.isEmpty()) {
 
             JOptionPane.showMessageDialog(
@@ -113,7 +120,7 @@ public class PasswordFormDialog extends JDialog {
             return;
         }
 
-        CurrentUser.setUser(optUser.get());
+        context.getCurrentUser().setUser(optUser.get());
 
         okClicked = true;
 

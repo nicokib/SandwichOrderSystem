@@ -1,6 +1,6 @@
 package be.sos.repository;
 
-import be.sos.model.Sandwich;
+import be.sos.record.SandwichRecord;
 
-public interface SandwichRepository extends Repository <Sandwich, Integer> {
+public interface SandwichRepository extends Repository <SandwichRecord, Integer> {
 }

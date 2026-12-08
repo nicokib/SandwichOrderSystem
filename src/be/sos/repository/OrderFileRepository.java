@@ -4,6 +4,8 @@ import be.sos.model.Order;
 import be.sos.parser.OrderParser;
 import be.sos.utils.CommonData;
 
+import java.nio.file.Path;
+
 public class OrderFileRepository
         extends AbstractFileRepository<Order, Long>
         implements OrderRepository {
@@ -14,15 +16,8 @@ public class OrderFileRepository
 
     private static final OrderParser parser = new OrderParser();
 
-    private static final OrderFileRepository INSTANCE =
-            new OrderFileRepository();
-
-    public static OrderFileRepository getInstance() {
-        return INSTANCE;
-    }
-
-    private OrderFileRepository() {
-        super(FILENAME, HEADER, parser,0L);
+    public OrderFileRepository(Path path) {
+        super(path, HEADER, parser,0L);
     }
 
     @Override

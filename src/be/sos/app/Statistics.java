@@ -1,6 +1,6 @@
 package be.sos.app;
 
-import be.sos.service.OrderService;
+import be.sos.config.AppContext;
 import be.sos.utils.I18n;
 import be.sos.utils.ScannerUtils;
 
@@ -10,9 +10,15 @@ import java.time.format.TextStyle;
 import java.util.Locale;
 import java.util.Map;
 
-public class Statictics {
+public class Statistics {
 
-    public static void menu() {
+    AppContext context;
+
+    public Statistics(AppContext context) {
+        this.context = context;
+    }
+
+    public void menu() {
         int choice;
         do {
             SandwichOrderSystem.displayTitle();
@@ -39,9 +45,9 @@ public class Statictics {
         } while (choice != 0);
     }
 
-    public static void calculatePricePerMonth() {
+    public void calculatePricePerMonth() {
         int year = ScannerUtils.readIntBetween(I18n.getMessage("label.enter.year"), 0, 9999);
-        Map<Integer, Double> totalPricePerMonth = OrderService.getTotalPricePerMonth(year);
+        Map<Integer, Double> totalPricePerMonth = context.getOrderService().getTotalPricePerMonth(year);
         DateTimeFormatter formatter = DateTimeFormatter.ofPattern("MMMM", Locale.FRENCH);
 
         totalPricePerMonth.forEach((month, totalPrice) -> {
@@ -53,13 +59,13 @@ public class Statictics {
     }
 
 
-    public static void showPopulareSandwiches() {
+    public void showPopulareSandwiches() {
         System.out.println(I18n.getMessage("list.sandwich.popular"));
-        OrderService.getSandwichesStatistics().forEach(s -> System.out.println("  - " + s));
+        context.getOrderService().getSandwichesStatistics().forEach(s -> System.out.println("  - " + s));
     }
 
-    public static void printReport() {
+    public void printReport() {
         LocalDate reportDate = ScannerUtils.readDate(I18n.getMessage("label.enter.report.date"), true);
-        OrderService.createReport(reportDate);
+        context.getOrderService().createReport(reportDate);
     }
 }

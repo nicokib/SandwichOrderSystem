@@ -1,5 +1,6 @@
 package be.sos.ui;
 
+import be.sos.config.AppContext;
 import be.sos.enumeration.PersonRole;
 import be.sos.model.Person;
 import be.sos.ui.manage.ManageSandwichesFrame;
@@ -9,7 +10,9 @@ import javax.swing.*;
 
 public class Main {
 
+
     public static void main(String[] args) {
+        AppContext context = AppContext.initialize();
         // Applies the operating system's visual style
         try {
             UIManager.setLookAndFeel(UIManager.getSystemLookAndFeelClassName());
@@ -17,20 +20,20 @@ public class Main {
         }
 
         SwingUtilities.invokeLater(() -> {
-            PasswordFormDialog dialog = new PasswordFormDialog(null);
+            PasswordFormDialog dialog = new PasswordFormDialog(null, context);
             dialog.setVisible(true);
             if(dialog.isOkClicked()) {
-                Person user = CurrentUser.getUser();
+                Person user = context.getCurrentUser().getUser();
 
 
                 switch (user.getRole()) {
                     case PersonRole.STUDENT :
                     case PersonRole.INSTRUCTOR :
-                        CurrentUser.initCurrentSession();
-                        new SelectSandwichesFrame().setVisible(true);
+                        context.getCurrentUser().initCurrentSession();
+                        new SelectSandwichesFrame(context).setVisible(true);
                         break;
                     case PersonRole.OFFICE_MANAGER :
-                        new ManageSandwichesFrame().setVisible(true);
+                        new ManageSandwichesFrame(context).setVisible(true);
                         break;
                 }
 

@@ -1,5 +1,6 @@
 package be.sos.ui;
 
+import be.sos.config.AppContext;
 import be.sos.enumeration.BreadType;
 import be.sos.model.Sandwich;
 import be.sos.model.SandwichWithOptions;
@@ -20,11 +21,19 @@ import java.util.Map;
 
 public class SandwichesPanel extends JPanel {
 
+    AppContext context;
+    private final TypeSandwichService typeSandwichService;
+    private final SandwichService sandwichService;
+
     private final JTree treeSandwiches;
     private final JCheckBox cruditesCheck;
     private final JComboBox<BreadType> comboBreadType;
 
-    public SandwichesPanel(String title) {
+    public SandwichesPanel(String title, AppContext context) {
+        this.context = context;
+        typeSandwichService = context.getTypeSandwichService();
+        sandwichService = context.getSandwichService();
+
         setLayout(new GridBagLayout());
         setBorder(BorderFactory.createEmptyBorder(15, 20, 15, 20));
 
@@ -58,10 +67,10 @@ public class SandwichesPanel extends JPanel {
         gbc.fill = GridBagConstraints.BOTH;
 
         // Load initial data from SandwichRepository
-        java.util.List<TypeSandwich> lstTypeSandwiches = TypeSandwichService.getAllTypeSandwiches();
+        java.util.List<TypeSandwich> lstTypeSandwiches = typeSandwichService.getAllTypeSandwiches();
 
         // Load initial data from SandwichRepository
-        List<Sandwich> lstSandwiches = SandwichService.getAllSandwiches();
+        List<Sandwich> lstSandwiches = sandwichService.getAllSandwiches();
 
         DefaultMutableTreeNode racine = new DefaultMutableTreeNode(I18n.getMessage("sandwiches.menu"));
         Map<Integer, DefaultMutableTreeNode> mapTreeTypeSandwiches = new HashMap<>();

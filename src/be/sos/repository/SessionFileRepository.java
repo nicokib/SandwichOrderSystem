@@ -1,27 +1,23 @@
 package be.sos.repository;
 
 import be.sos.model.Session;
-import be.sos.parser.SessionParser;
+import be.sos.parser.SessionRecordParser;
+import be.sos.record.SessionRecord;
 import be.sos.utils.CommonData;
 
+import java.nio.file.Path;
+
 public class SessionFileRepository
-        extends AbstractFileRepository<Session, Long>
+        extends AbstractFileRepository<SessionRecord, Long>
         implements SessionRepository {
 
     private static final String FILENAME = CommonData.getPathData() +"/sessions.csv";
     private static final String HEADER = "id;courseId;startDate;endDate;location;instructorId;studentsId";
 
-    private static final SessionParser parser = new SessionParser();
+    private static final SessionRecordParser parser = new SessionRecordParser();
 
-    private static final SessionFileRepository INSTANCE =
-            new SessionFileRepository();
-
-    public static SessionFileRepository getInstance() {
-        return INSTANCE;
-    }
-
-    private SessionFileRepository() {
-        super(FILENAME, HEADER, parser,0L);
+    public SessionFileRepository(Path path) {
+        super(path, HEADER, parser,0L);
     }
 
     @Override
@@ -37,13 +33,13 @@ public class SessionFileRepository
     // getAll(), find(), add(), delete() already define in super class
 
     @Override
-    public Session update(Session elt) {
+    public SessionRecord update(SessionRecord elt) {
 
         if (elt.getId() == null) {
             throw new NullPointerException("Update Session error : id cannot be null");
         }
 
-        Session sessionToUpdate = findById(elt.getId())
+        SessionRecord sessionToUpdate = findById(elt.getId())
                 .orElseThrow(() -> new IllegalArgumentException(
                         "Session with id " + elt.getId() + " not found"));
 
@@ -54,12 +50,12 @@ public class SessionFileRepository
         }
 
         // Mise à jour des propriétés
-        sessionToUpdate.setCourse(elt.getCourse());
+        sessionToUpdate.setCourseId(elt.getCourseId());
         sessionToUpdate.setStartDate(elt.getStartDate());
         sessionToUpdate.setEndDate(elt.getEndDate());
         sessionToUpdate.setLocation(elt.getLocation());
-        sessionToUpdate.setInstructor(elt.getInstructor());
-        sessionToUpdate.setStudents(elt.getStudents());
+        sessionToUpdate.setInstructorId(elt.getInstructorId());
+        sessionToUpdate.setStudentsId(elt.getStudentsId());
         writeAllFile();
 
         return sessionToUpdate;

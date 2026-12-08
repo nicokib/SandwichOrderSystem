@@ -1,5 +1,6 @@
 package be.sos.ui;
 
+import be.sos.config.AppContext;
 import be.sos.model.Order;
 import be.sos.model.Person;
 import be.sos.model.SandwichWithOptions;
@@ -18,15 +19,20 @@ import java.util.List;
 
 public class SelectSandwichesFrame extends JFrame {
 
-    JComboBox<Session> comboSession;
-    List<SandwichesPanel> panelSandwiches = new ArrayList<>();
-    JTextArea remarksArea;
-    Person user;
+    private final AppContext context;
+    private final OrderService orderService;
+    private final CurrentUser currentUser;
+    private final JComboBox<Session> comboSession;
+    private final List<SandwichesPanel> panelSandwiches = new ArrayList<>();
+    private final JTextArea remarksArea;
+    private final Person user;
 
-    public SelectSandwichesFrame() {
-
+    public SelectSandwichesFrame(AppContext context) {
+        this.context = context;
+        orderService = context.getOrderService();
+        currentUser = context.getCurrentUser();
         // Check id the user is identified
-        user = CurrentUser.getUser();
+        user =  currentUser.getUser();
         if(user == null)
         {
             JOptionPane.showMessageDialog(null, "User is not identified", "Error", JOptionPane.ERROR_MESSAGE);
@@ -34,7 +40,7 @@ public class SelectSandwichesFrame extends JFrame {
         }
 
         // check if the user have active session
-        if(CurrentUser.getActiveSessions().isEmpty()) {
+        if(currentUser.getActiveSessions().isEmpty()) {
             JOptionPane.showMessageDialog(
                     null,
                     I18n.getMessage("session.active.notfound") + "\n" + I18n.getMessage("bye"),
@@ -82,7 +88,7 @@ public class SelectSandwichesFrame extends JFrame {
         JPanel panelCourse = new JPanel(new BorderLayout(10,0));
         panelCourse.add(new JLabel(I18n.getMessage("label.training")), BorderLayout.WEST);
 
-        comboSession = new JComboBox<>(CurrentUser.getActiveSessions().toArray(new Session[0]));
+        comboSession = new JComboBox<>(currentUser.getActiveSessions().toArray(new Session[0]));
         comboSession.setRenderer(new SessionRenderer());
         panelCourse.add(comboSession, BorderLayout.CENTER);
         mainPanel.add(panelCourse, gbc);
@@ -97,14 +103,14 @@ public class SelectSandwichesFrame extends JFrame {
         // Panel 1 (Left)
         gbc.gridx = 0;
         gbc.insets = new Insets(0, 0, 15, 10); // Marge à droite pour séparer les deux panneaux
-        SandwichesPanel panelSandwich1 = new SandwichesPanel(I18n.getMessage("sandwich1"));
+        SandwichesPanel panelSandwich1 = new SandwichesPanel(I18n.getMessage("sandwich1"), context);
         panelSandwiches.add(panelSandwich1);
         mainPanel.add(panelSandwich1, gbc);
 
         // Panel 2 (Right)
         gbc.gridx = 1;
         gbc.insets = new Insets(0, 10, 15, 0); // Marge à gauche
-        SandwichesPanel panelSandwich2 = new SandwichesPanel(I18n.getMessage("sandwich2"));
+        SandwichesPanel panelSandwich2 = new SandwichesPanel(I18n.getMessage("sandwich2"), context);
         panelSandwiches.add(panelSandwich2);
         mainPanel.add(panelSandwich2, gbc);
 
@@ -147,7 +153,7 @@ public class SelectSandwichesFrame extends JFrame {
         buttonPanel.add(annulerBtn);
         mainPanel.add(buttonPanel, gbc);
 
-        List<Order> existingOrder = OrderService.findAllOrderByOrdererAndDate(user, LocalDate.now());
+        List<Order> existingOrder = orderService.findAllOrderByOrdererAndDate(user, LocalDate.now());
         if(!existingOrder.isEmpty()) {
             gbc.gridy = row++;
             gbc.gridwidth = 2;
@@ -188,14 +194,14 @@ public class SelectSandwichesFrame extends JFrame {
         Order order = new Order(null, LocalDate.now(), user, session, lstSandwiches, remarks);
         try {
             // List the order to remove (before stopring new order)
-            List<Order> existingOrder = OrderService.findAllOrderByOrdererAndDate(user, LocalDate.now());
+            List<Order> existingOrder = orderService.findAllOrderByOrdererAndDate(user, LocalDate.now());
             if(!existingOrder.isEmpty()) {
                 for(Order orderToRemove:existingOrder) {
-                    OrderService.deleteOrder(orderToRemove);
+                    orderService.deleteOrder(orderToRemove);
                 }
             }
             // Save the new order.
-            OrderService.createOrder(order);
+            orderService.createOrder(order);
             JOptionPane.showMessageDialog(this, I18n.getMessage("order.recorded"));
         }
         catch (Exception ex) {
