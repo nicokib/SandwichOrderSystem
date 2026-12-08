@@ -128,8 +128,6 @@ public class SandwichesPanel extends JPanel {
         });
 
 
-
-
         treeSandwiches.addTreeSelectionListener(e -> {
             // Retrieve the selected node
             DefaultMutableTreeNode selectedNode = (DefaultMutableTreeNode) treeSandwiches.getLastSelectedPathComponent();

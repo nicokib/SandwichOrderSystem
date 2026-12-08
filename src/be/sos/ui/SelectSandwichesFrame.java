@@ -45,7 +45,7 @@ public class SelectSandwichesFrame extends JFrame {
                     null,
                     I18n.getMessage("session.active.notfound") + "\n" + I18n.getMessage("bye"),
                     I18n.getMessage("error") ,
-                    JOptionPane.ERROR
+                    JOptionPane.ERROR_MESSAGE
             );
             JOptionPane.showMessageDialog(null, I18n.getMessage("session.active.notfound") + "\n" + I18n.getMessage("bye"), I18n.getMessage("error"), JOptionPane.ERROR_MESSAGE);
             System.exit(1);
@@ -207,7 +207,7 @@ public class SelectSandwichesFrame extends JFrame {
         catch (Exception ex) {
             JOptionPane.showMessageDialog(this, ex.getMessage(), I18n.getMessage("error"), JOptionPane.ERROR_MESSAGE);
         }
-
+        System.exit(0);
     }
 
     /*public static void main(String[] args) {

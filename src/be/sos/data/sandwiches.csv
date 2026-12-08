@@ -1,6 +1,5 @@
 id;names;typeSandwich;price;cruditiesOptionAvailable;ingredients
 1;Jambon/Hesp;1;3.5;true;
-2;Rosbif/Rosbief;1;4.0;true;
 3;Jambon de Parme/Parmaham;1;3.5;true;
 4;Americain préparé/Americain préparé;1;3.5;true;
 5;Martino/Martino;1;3.75;true;
@@ -29,3 +28,5 @@ id;names;typeSandwich;price;cruditiesOptionAvailable;ingredients
 28;Mozzarella/Mozzarella;5;4.75;false;huile d'olive/olijfolie,sel/zout,poivre/peper,basilic/basilicum,tomates/tomaat
 29;"Santé"/Gezond;5;5.0;false;salade/sla,tomates/tomaat,salade de céleri/seldersla,carottes/wortel,concombre/komkommer,oeuf/ei,mayo/mayo
 30;Végan/Vegan  broodje;5;4.0;false;salade végane au curry/vegan curry,salade/sla,tomate/tomaat,carottes/wortel,concombre/komkommer,maïs/maïs,rucola/rucola,ananas/ananas
+31;Super sandwich/Super sandwich;4;6.5;true;Mayo/Mayo,Tomate/Tomaat
+32;Camembert/Camembert;2;4.0;true;

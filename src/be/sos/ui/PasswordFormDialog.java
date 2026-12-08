@@ -114,7 +114,7 @@ public class PasswordFormDialog extends JDialog {
                         null,
                         "Too many tentatives !",
                         "Information",
-                        JOptionPane.ERROR
+                        JOptionPane.ERROR_MESSAGE
                 );
             }
             return;
