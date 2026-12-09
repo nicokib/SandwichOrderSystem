@@ -9,8 +9,10 @@ import be.sos.repository.OrderRepository;
 import be.sos.repository.StatSandwich;
 import be.sos.utils.CommonData;
 import be.sos.utils.CurrentUser;
+import org.apache.poi.xwpf.usermodel.*;
 
 import java.io.BufferedWriter;
+import java.io.FileOutputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.LocalDate;
@@ -194,6 +196,128 @@ public class OrderService {
         } catch (Exception e) {
             throw new RuntimeException("Unable to write report", e);
         }
+    }
+
+    public void createWordReport(LocalDate reportDate) {
+        Language reportLanguage = Language.NL;
+        DateTimeFormatter dtfReportFile = DateTimeFormatter.ofPattern("yyyy-MM-dd");
+        Path outputPath = Path.of(CommonData.getPathData(), "report " + reportDate.format(dtfReportFile) + ".docx");
+
+        try (XWPFDocument document = new XWPFDocument();
+             FileOutputStream out = new FileOutputStream(outputPath.toFile())) {
+
+            // --- TITRE PRINCIPAL ---
+            XWPFParagraph titlePara = document.createParagraph();
+            titlePara.setAlignment(ParagraphAlignment.CENTER);
+            XWPFRun titleRun = titlePara.createRun();
+            titleRun.setText("SANDWICH REPORT (Date : " + reportDate.format(dtf) + ")");
+            titleRun.setBold(true);
+            titleRun.setFontSize(16);
+
+            int nbrSandwiches = 0;
+            double totalPrice = 0.0;
+            int nbrSession = 0;
+
+            long previousSessionId = -1;
+            double sessionPrice = 0.0;
+            XWPFTable currentTable = null;
+
+            List<Order> orders = orderRepository.findAll().stream()
+                    .filter(o -> o.getDate().equals(reportDate))
+                    .sorted(Comparator.comparing(o -> o.getSession().getId()))
+                    .collect(Collectors.toList());
+
+            for (Order order : orders) {
+                long currentSessionId = order.getSession().getId();
+
+                // Changement de session
+                if (currentSessionId != previousSessionId) {
+                    if (previousSessionId != -1) {
+                        addSessionTotalParagraph(document, sessionPrice);
+                    }
+
+                    // Réinitialisation du total de la session
+                    sessionPrice = 0.0;
+                    previousSessionId = currentSessionId;
+
+                    // Titre de la session
+                    XWPFParagraph sessionPara = document.createParagraph();
+                    sessionPara.setSpacingBefore(250);
+                    XWPFRun sessionRun = sessionPara.createRun();
+                    sessionRun.setText("SESSION " + (++nbrSession) + " - " + order.getSession().getCourse().getTitle());
+                    sessionRun.setBold(true);
+                    sessionRun.setFontSize(13);
+
+                    // Création du tableau Word pour cette session (1 ligne d'en-tête, 6 colonnes)
+                    currentTable = document.createTable(1, 6);
+                    currentTable.setWidth("100%");
+
+                    String[] headers = {"Name", "Broodjes", "Soorten sandwiches", "Groenten", "Bruin/Wit", "Price"};
+                    XWPFTableRow headerRow = currentTable.getRow(0);
+                    for (int i = 0; i < headers.length; i++) {
+                        XWPFTableCell cell = headerRow.getCell(i);
+                        cell.setColor("E0E0E0"); // Fond gris clair pour l'en-tête
+                        XWPFParagraph p = cell.getParagraphs().get(0);
+                        XWPFRun r = p.createRun();
+                        r.setText(headers[i]);
+                        r.setBold(true);
+                    }
+                }
+
+                // Ajout des sandwiches dans le tableau de la session en cours
+                for (SandwichWithOptions sandwich : order.getSandwiches()) {
+                    XWPFTableRow row = currentTable.createRow();
+
+                    String fullName = order.getOrderer().getFirstName() + " " + order.getOrderer().getLastName();
+                    row.getCell(0).setText(fullName);
+                    row.getCell(1).setText(sandwich.getName(reportLanguage));
+                    row.getCell(2).setText(sandwich.getTypeSandwich().getName(reportLanguage));
+                    row.getCell(3).setText(sandwich.isCrudities() ? "Ja" : "Nee");
+                    row.getCell(4).setText(sandwich.getBreadType().getDisplayName(reportLanguage));
+                    row.getCell(5).setText(String.format("%.2f €", sandwich.getPrice()));
+
+                    nbrSandwiches++;
+                    sessionPrice += sandwich.getPrice();
+                    totalPrice += sandwich.getPrice();
+                }
+            }
+
+            // Total de la dernière session
+            if (previousSessionId != -1) {
+                addSessionTotalParagraph(document, sessionPrice);
+            }
+
+            // --- PIED DE PAGE / RÉCAPITULATIF GLOBAL ---
+            XWPFParagraph footerPara = document.createParagraph();
+            footerPara.setSpacingBefore(400);
+            footerPara.setBorderTop(Borders.SINGLE);
+
+            XWPFRun countRun = footerPara.createRun();
+            countRun.setText("Aantal bestelde sandwiches : " + nbrSandwiches);
+            countRun.setBold(true);
+            countRun.addBreak();
+
+            XWPFRun totalRun = footerPara.createRun();
+            totalRun.setText(String.format("Total prijs : %.2f €", totalPrice));
+            totalRun.setBold(true);
+            totalRun.setFontSize(12);
+
+            // Écriture finale du fichier .docx
+            document.write(out);
+
+        } catch (Exception e) {
+            throw new RuntimeException("Unable to write report", e);
+        }
+    }
+
+    // Méthode utilitaire pour afficher le total d'une session
+    private void addSessionTotalParagraph(XWPFDocument document, double sessionPrice) {
+        XWPFParagraph totalSessionPara = document.createParagraph();
+        totalSessionPara.setAlignment(ParagraphAlignment.RIGHT);
+        totalSessionPara.setSpacingBefore(100);
+        XWPFRun run = totalSessionPara.createRun();
+        run.setText(String.format("Total session price : %.2f €", sessionPrice));
+        run.setBold(true);
     }
 
     public List<Order> findAllOrderByOrdererAndDate(Person orderer, LocalDate date) {

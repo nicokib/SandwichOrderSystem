@@ -5,7 +5,6 @@ import be.sos.enumeration.Language;
 import be.sos.model.Ingredient;
 import be.sos.model.Sandwich;
 import be.sos.model.TypeSandwich;
-import be.sos.service.TypeSandwichService;
 import be.sos.ui.renderer.TypeSandwichListCellRenderer;
 import be.sos.utils.I18n;
 
@@ -134,7 +133,10 @@ public class SandwichCRUDFormDialog extends JDialog {
         JButton btnCancel = new JButton("Cancel");
 
         btnOk.addActionListener(e -> onOk());
-        btnCancel.addActionListener(e -> dispose());
+        btnCancel.addActionListener(e -> {
+            new ManagerScreenFrame(context).setVisible(true); // Passez 'context' si nécessaire
+            dispose();
+        });
 
         btnPanel.add(btnOk);
         btnPanel.add(btnCancel);
@@ -253,6 +255,7 @@ public class SandwichCRUDFormDialog extends JDialog {
     private void onOk() {
         if (mode == ActionMode.DELETE) {
             okClicked = true;
+            new ManagerScreenFrame(context).setVisible(true);
             dispose();
             return;
         }
@@ -305,6 +308,7 @@ public class SandwichCRUDFormDialog extends JDialog {
         }
 
         okClicked = true;
+        new ManagerScreenFrame(context).setVisible(true); // Passez 'context' si nécessaire
         dispose();
     }
 

@@ -3,8 +3,7 @@ package be.sos.ui;
 import be.sos.config.AppContext;
 import be.sos.enumeration.PersonRole;
 import be.sos.model.Person;
-import be.sos.ui.manage.ManageSandwichesFrame;
-import be.sos.utils.CurrentUser;
+import be.sos.ui.manage.ManagerScreenFrame;
 
 import javax.swing.*;
 
@@ -33,7 +32,7 @@ public class Main {
                         new SelectSandwichesFrame(context).setVisible(true);
                         break;
                     case PersonRole.OFFICE_MANAGER :
-                        new ManageSandwichesFrame(context).setVisible(true);
+                        new ManagerScreenFrame(context).setVisible(true);
                         break;
                 }
 
