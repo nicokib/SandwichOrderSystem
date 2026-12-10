@@ -21,25 +21,24 @@ import java.util.Map;
 
 public class ManageSandwichesFrame extends JFrame {
     AppContext context;
-    private final TypeSandwichService typeSandwichService;
     private final SandwichService sandwichService;
 
     private final JTree treeSandwiches;
 
     public ManageSandwichesFrame(AppContext context) {
         this.context = context;
-        typeSandwichService = context.getTypeSandwichService();
+        TypeSandwichService typeSandwichService = context.getTypeSandwichService();
         sandwichService = context.getSandwichService();
 
 
         if(context.getCurrentUser().getUser() == null)
         {
-            JOptionPane.showMessageDialog(null, "User is not identified", "Error", JOptionPane.ERROR_MESSAGE);
+            JOptionPane.showMessageDialog(ManageSandwichesFrame.this, "User is not identified", "Error", JOptionPane.ERROR_MESSAGE);
             System.exit(1);
         }
 
 
-        super(I18n.getMessage("manage.sandwich.list"));
+        setTitle(I18n.getMessage("manage.sandwich.list"));
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         setSize(400, 350);
 
@@ -168,6 +167,28 @@ public class ManageSandwichesFrame extends JFrame {
         panel.add(hintLabel, gbc);
 
         setContentPane(panel);
+
+        // Empêcher la fermeture automatique
+        setDefaultCloseOperation(JFrame.DO_NOTHING_ON_CLOSE);
+
+        // Intercepter le clic sur la croix
+        addWindowListener(new WindowAdapter() {
+            @Override
+            public void windowClosing(WindowEvent e) {
+                int choix = JOptionPane.showConfirmDialog(
+                        ManageSandwichesFrame.this,
+                        "Voulez-vous vraiment quitter ?",
+                        "Confirmation",
+                        JOptionPane.YES_NO_OPTION
+                );
+
+                if (choix == JOptionPane.YES_OPTION) {
+                    new ManagerScreenFrame(context).setVisible(true);
+                    dispose(); // Ferme la fenêtre proprement
+                }
+            }
+        });
+
         setLocationRelativeTo(null);
         setVisible(true);
     }

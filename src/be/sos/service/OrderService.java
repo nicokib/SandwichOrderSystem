@@ -184,7 +184,7 @@ public class OrderService {
             }
 
             writer.newLine();
-            writer.write(String.format("-".repeat(80)));
+            writer.write("-".repeat(80));
             writer.newLine();
             // Footer
             writer.write("Aantal bestelde sandwiches : " + nbrSandwhiches);
@@ -257,7 +257,7 @@ public class OrderService {
                     for (int i = 0; i < headers.length; i++) {
                         XWPFTableCell cell = headerRow.getCell(i);
                         cell.setColor("E0E0E0"); // Fond gris clair pour l'en-tête
-                        XWPFParagraph p = cell.getParagraphs().get(0);
+                        XWPFParagraph p = cell.getParagraphs().getFirst();
                         XWPFRun r = p.createRun();
                         r.setText(headers[i]);
                         r.setBold(true);

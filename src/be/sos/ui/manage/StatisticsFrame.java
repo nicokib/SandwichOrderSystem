@@ -85,7 +85,7 @@ public class StatisticsFrame extends JFrame {
 
         // 4. Quitter / Retour au menu Manager
         btnQuit.addActionListener(e -> {
-            new ManagerScreenFrame(context).setVisible(true); // Passez 'context' si nécessaire
+            new ManagerScreenFrame(context).setVisible(true);
             dispose();
         });
     }

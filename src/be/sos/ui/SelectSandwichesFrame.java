@@ -35,19 +35,19 @@ public class SelectSandwichesFrame extends JFrame {
         user =  currentUser.getUser();
         if(user == null)
         {
-            JOptionPane.showMessageDialog(null, "User is not identified", "Error", JOptionPane.ERROR_MESSAGE);
+            JOptionPane.showMessageDialog(this, "User is not identified", "Error", JOptionPane.ERROR_MESSAGE);
             System.exit(1);
         }
 
         // check if the user have active session
         if(currentUser.getActiveSessions().isEmpty()) {
             JOptionPane.showMessageDialog(
-                    null,
+                    this,
                     I18n.getMessage("session.active.notfound") + "\n" + I18n.getMessage("bye"),
                     I18n.getMessage("error") ,
                     JOptionPane.ERROR_MESSAGE
             );
-            JOptionPane.showMessageDialog(null, I18n.getMessage("session.active.notfound") + "\n" + I18n.getMessage("bye"), I18n.getMessage("error"), JOptionPane.ERROR_MESSAGE);
+            JOptionPane.showMessageDialog(this, I18n.getMessage("session.active.notfound") + "\n" + I18n.getMessage("bye"), I18n.getMessage("error"), JOptionPane.ERROR_MESSAGE);
             System.exit(1);
         }
 
@@ -64,7 +64,7 @@ public class SelectSandwichesFrame extends JFrame {
 
         int row = 0;
 
-        // 1. Main title (on 2 columns)
+        // Main title (on 2 columns)
         JLabel titleLabel = new JLabel(I18n.getMessage("select.sandwiches"), SwingConstants.CENTER);
         titleLabel.setFont(new Font("SansSerif", Font.BOLD, 18));
         gbc.gridx = 0;
@@ -73,14 +73,14 @@ public class SelectSandwichesFrame extends JFrame {
         gbc.insets = new Insets(0, 0, 15, 0);
         mainPanel.add(titleLabel, gbc);
 
-        // 2. Name (on 2 columns)
+        // Name (on 2 columns)
         gbc.gridx = 0;
         gbc.gridy = row++;
         gbc.insets = new Insets(5, 0, 2, 0);
         mainPanel.add(new JLabel(I18n.getMessage("label.name") + user.getFirstName() + " " + user.getLastName() ), gbc);
 
 
-        // 3. Champ Cours (sur 2 colonnes)
+        // Champ Cours (sur 2 colonnes)
         gbc.gridx = 0;
         gbc.gridy = row++;
         gbc.insets = new Insets(5, 0, 2, 0);
@@ -94,7 +94,7 @@ public class SelectSandwichesFrame extends JFrame {
         mainPanel.add(panelCourse, gbc);
 
 
-        // 4. Panel1 and Panel2
+        // Panel1 and Panel2
         gbc.gridwidth = 1; // Retour à 1 colonne par composant
         gbc.gridy = row++;
         gbc.weighty = 1.0; // Permet aux panneaux centraux de s'étirer en hauteur
@@ -120,7 +120,7 @@ public class SelectSandwichesFrame extends JFrame {
         gbc.weighty = 0.3;
         gbc.fill = GridBagConstraints.BOTH;
 
-        // 5. Remarks area
+        // Remarks area
         gbc.gridy = row++;
         gbc.weighty = 0.0;
         gbc.fill = GridBagConstraints.HORIZONTAL;
@@ -136,7 +136,7 @@ public class SelectSandwichesFrame extends JFrame {
         remarksArea.setWrapStyleWord(true);
         mainPanel.add(new JScrollPane(remarksArea), gbc);
 
-        // 6. Boutons Validate and Cancel
+        // Boutons Validate and Cancel
         gbc.gridy = row++;
         gbc.weighty = 0.0;
         gbc.fill = GridBagConstraints.HORIZONTAL;

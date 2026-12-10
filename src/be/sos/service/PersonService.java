@@ -1,10 +1,6 @@
 package be.sos.service;
 
-import be.sos.model.Course;
 import be.sos.model.Person;
-import be.sos.model.Sandwich;
-import be.sos.record.SandwichRecord;
-import be.sos.repository.PersonFileRepository;
 import be.sos.repository.PersonRepository;
 import be.sos.utils.PasswordUtils;
 

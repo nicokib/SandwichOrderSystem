@@ -1,12 +1,9 @@
 package be.sos.service;
 
-import be.sos.mapper.SandwichMapper;
 import be.sos.mapper.SessionMapper;
 import be.sos.model.Course;
 import be.sos.model.Person;
-import be.sos.model.Sandwich;
 import be.sos.model.Session;
-import be.sos.record.SandwichRecord;
 import be.sos.record.SessionRecord;
 import be.sos.repository.CourseRepository;
 import be.sos.repository.PersonRepository;

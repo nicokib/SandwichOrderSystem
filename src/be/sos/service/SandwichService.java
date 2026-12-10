@@ -6,8 +6,6 @@ import be.sos.model.TypeSandwich;
 import be.sos.record.SandwichRecord;
 import be.sos.repository.SandwichRepository;
 import be.sos.repository.TypeSandwichRepository;
-import be.sos.utils.I18n;
-import be.sos.utils.StringUtils;
 
 import java.util.List;
 import java.util.Optional;

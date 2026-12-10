@@ -1,6 +1,5 @@
 package be.sos.service;
 
-import be.sos.model.Sandwich;
 import be.sos.model.TypeSandwich;
 import be.sos.repository.TypeSandwichRepository;
 

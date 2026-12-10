@@ -4,7 +4,6 @@ package be.sos.ui;
 import be.sos.config.AppContext;
 import be.sos.model.Person;
 import be.sos.service.PersonService;
-import be.sos.utils.CurrentUser;
 
 import javax.swing.*;
 import java.awt.*;
@@ -17,7 +16,7 @@ public class PasswordFormDialog extends JDialog {
     private final PersonService personService;
 
     private int nbrConnectionTentative = 0;
-    private final int maxConnectionTentative = 3;
+    private final static int maxConnectionTentative = 3;
 
     private final JTextField txtUsername = new JTextField(40);
     private final JTextField txtPassword = new JPasswordField(40);
@@ -101,7 +100,7 @@ public class PasswordFormDialog extends JDialog {
         if(optUser.isEmpty()) {
 
             JOptionPane.showMessageDialog(
-                    null,
+                    this,
                     "Invalid username or password !",
                     "Information",
                     JOptionPane.WARNING_MESSAGE
@@ -111,7 +110,7 @@ public class PasswordFormDialog extends JDialog {
             if (nbrConnectionTentative >= maxConnectionTentative)
             {
                 JOptionPane.showMessageDialog(
-                        null,
+                        this,
                         "Too many tentatives !",
                         "Information",
                         JOptionPane.ERROR_MESSAGE
@@ -130,23 +129,4 @@ public class PasswordFormDialog extends JDialog {
 
     public boolean isOkClicked() { return okClicked; }
 
-
-    /*public static void main(String[] args) {
-        try {
-            UIManager.setLookAndFeel(UIManager.getSystemLookAndFeelClassName());
-        } catch (Exception ignored) {}
-
-        SwingUtilities.invokeLater(() -> {
-            PasswordFormDialog dialog = new PasswordFormDialog(null);
-            dialog.setVisible(true);
-
-            // Vérification après fermeture
-            if (dialog.isOkClicked()) {
-                System.out.println("Action validée !");
-            } else {
-                System.out.println("Action annulée.");
-            }
-
-        });
-    }*/
 }

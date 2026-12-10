@@ -24,7 +24,6 @@ public class Main {
             if(dialog.isOkClicked()) {
                 Person user = context.getCurrentUser().getUser();
 
-
                 switch (user.getRole()) {
                     case PersonRole.STUDENT :
                     case PersonRole.INSTRUCTOR :
@@ -35,8 +34,6 @@ public class Main {
                         new ManagerScreenFrame(context).setVisible(true);
                         break;
                 }
-
-
 
             }
             else {
